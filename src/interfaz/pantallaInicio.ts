@@ -1,7 +1,8 @@
 
 export function mostrarPantallaInicio(
   contenedor: HTMLElement,
-  alExplorarLectura: () => void
+  alExplorarLectura: () => void,
+  alSeleccionarAcceso: (rol: 'estudiante' | 'docente') => void
 ): void {
   contenedor.innerHTML = `
     <header class="encabezado">
@@ -236,30 +237,23 @@ export function mostrarPantallaInicio(
     </footer>
   `;
 
-  configurarAccesosPorRol(contenedor);
+  configurarAccesosPorRol(contenedor, alSeleccionarAcceso);
   configurarAccesoLectura(contenedor, alExplorarLectura);
 }
 
+
 function configurarAccesosPorRol(
-  contenedor: HTMLElement
+  contenedor: HTMLElement,
+  alSeleccionarAcceso: (rol: 'estudiante' | 'docente') => void
 ): void {
-  // Los accesos por rol se conectarán al módulo de autenticación.
-  // Por ahora informan al visitante que están en desarrollo.
-
-  const avisoAcceso =
-    contenedor.querySelector<HTMLParagraphElement>(
-      '#aviso-acceso'
-    );
-
   contenedor
     .querySelectorAll<HTMLButtonElement>('[data-acceso]')
     .forEach((boton) => {
       boton.addEventListener('click', () => {
         const rol = boton.dataset.acceso;
 
-        if (avisoAcceso) {
-          avisoAcceso.textContent =
-            `El acceso para ${rol === 'docente' ? 'docentes' : 'estudiantes'} estará disponible próximamente.`;
+        if (rol === 'estudiante' || rol === 'docente') {
+          alSeleccionarAcceso(rol);
         }
       });
     });
