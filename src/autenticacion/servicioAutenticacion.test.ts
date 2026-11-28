@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   iniciarSesion,
+  iniciarSesionEstudiante,
   cerrarSesion
 } from './servicioAutenticacion';
 
@@ -177,4 +178,65 @@ describe('cerrarSesion', () => {
       'No se pudo cerrar la sesión.'
     );
   });
+});
+
+describe('iniciarSesionEstudiante', () => {
+  it('permite iniciar sesión con un nombre de usuario', async () => {
+    const perfil = await iniciarSesionEstudiante(
+      'lumi0042',
+      'clave-prueba'
+    );
+
+    expect(perfil).toEqual(perfilValido);
+
+    expect(mocks.signInWithPassword).toHaveBeenCalledWith({
+      email: 'lumi0042@estudiantes.leocontigo.invalid',
+      password: 'clave-prueba'
+    });
+  });
+
+  it('rechaza usuarios con formato inválido', async () => {
+    await expect(
+      iniciarSesionEstudiante('lumi@42', 'clave-prueba')
+    ).rejects.toThrow(
+      'El nombre de usuario no es válido.'
+    );
+
+    expect(mocks.signInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it('rechaza credenciales incorrectas', async () => {
+    mocks.signInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: { message: 'Invalid login credentials' }
+    });
+
+    await expect(
+      iniciarSesionEstudiante('lumi0042', 'incorrecta')
+    ).rejects.toThrow(
+      'Credenciales incorrectas o acceso no disponible.'
+    );
+  });
+
+  it.each(['docente', 'administrador'])(
+    'rechaza una cuenta con rol %s',
+    async (rol) => {
+      mocks.single.mockResolvedValue({
+        data: {
+          ...perfilValido,
+          rol,
+          seccion_id: null
+        },
+        error: null
+      });
+
+      await expect(
+        iniciarSesionEstudiante('lumi0042', 'clave-prueba')
+      ).rejects.toThrow(
+        'Esta cuenta no corresponde a un estudiante.'
+      );
+
+      expect(mocks.signOut).toHaveBeenCalledOnce();
+    }
+  );
 });

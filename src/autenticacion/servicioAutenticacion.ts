@@ -1,5 +1,26 @@
 import { supabase } from '../infraestructura/supabase';
 import type { PerfilUsuario } from './perfilUsuario';
+import { convertirUsuarioACorreo } from './identificadorEstudiante';
+
+
+export async function iniciarSesionEstudiante(
+  usuario: string,
+  contrasena: string
+): Promise<PerfilUsuario> {
+  const correo = convertirUsuarioACorreo(usuario);
+
+  const perfil = await iniciarSesion(correo, contrasena);
+
+  if (perfil.rol !== 'estudiante') {
+    await cerrarSesion();
+
+    throw new Error(
+      'Esta cuenta no corresponde a un estudiante.'
+    );
+  }
+
+  return perfil;
+}
 
 export async function iniciarSesion(
   correo: string,
