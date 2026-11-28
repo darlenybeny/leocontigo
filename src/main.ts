@@ -8,7 +8,10 @@ import { mostrarPantallaResultados } from './interfaz/pantallaResultados';
 import { mostrarPantallaLogin } from './interfaz/pantallaLogin';
 
 import type { PerfilUsuario } from './autenticacion/perfilUsuario';
-import { cerrarSesion } from './autenticacion/servicioAutenticacion';
+import {
+  cerrarSesion,
+  recuperarSesion
+} from './autenticacion/servicioAutenticacion';
 
 import { lecturaDemostracion } from './lecturas/lecturaDemostracion';
 
@@ -156,4 +159,48 @@ function irAResultados(
   window.scrollTo(0, 0);
 }
 
-irAlInicio();
+async function iniciarAplicacion(): Promise<void> {
+  contenedor.innerHTML = `
+    <main class="login-pagina">
+      <section class="login-contenido" role="status">
+        <h1>Preparando tu aventura...</h1>
+        <p>Espera un momento.</p>
+      </section>
+    </main>
+  `;
+
+  try {
+    const perfil = await recuperarSesion();
+
+    if (perfil) {
+      irAlAreaPrivada(perfil);
+      return;
+    }
+
+    irAlInicio();
+  } catch {
+    contenedor.innerHTML = `
+      <main class="login-pagina">
+        <section class="login-contenido">
+          <h1>No pudimos verificar tu sesión</h1>
+          <p>Intenta nuevamente.</p>
+          <button
+            class="login-boton"
+            type="button"
+            data-reintentar
+          >
+            Reintentar
+          </button>
+        </section>
+      </main>
+    `;
+
+    contenedor
+      .querySelector('[data-reintentar]')
+      ?.addEventListener('click', () => {
+        void iniciarAplicacion();
+      });
+  }
+}
+
+void iniciarAplicacion();

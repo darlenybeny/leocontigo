@@ -44,6 +44,27 @@ export async function iniciarSesion(
   }
 }
 
+export async function recuperarSesion(): Promise<PerfilUsuario | null> {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    throw new Error('No se pudo recuperar la sesión.');
+  }
+
+  if (!data.session) {
+    return null;
+  }
+
+  const { data: datosUsuario, error: errorUsuario } =
+    await supabase.auth.getUser();
+
+  if (errorUsuario || !datosUsuario.user) {
+    throw new Error('No se pudo verificar la sesión.');
+  }
+
+  return await obtenerPerfil(datosUsuario.user.id);
+}
+
 async function obtenerPerfil(
   usuarioId: string
 ): Promise<PerfilUsuario> {

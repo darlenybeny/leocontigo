@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   iniciarSesion,
   iniciarSesionEstudiante,
+  recuperarSesion,
   cerrarSesion
 } from './servicioAutenticacion';
 
@@ -11,6 +12,8 @@ import type { PerfilUsuario } from './perfilUsuario';
 const mocks = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
+  getSession: vi.fn(),
+  getUser: vi.fn(),
   from: vi.fn(),
   select: vi.fn(),
   eq: vi.fn(),
@@ -21,7 +24,9 @@ vi.mock('../infraestructura/supabase', () => ({
   supabase: {
     auth: {
       signInWithPassword: mocks.signInWithPassword,
-      signOut: mocks.signOut
+      signOut: mocks.signOut,
+      getSession: mocks.getSession,
+      getUser: mocks.getUser
     },
     from: mocks.from
   }
@@ -239,4 +244,127 @@ describe('iniciarSesionEstudiante', () => {
       expect(mocks.signOut).toHaveBeenCalledOnce();
     }
   );
+});
+
+
+describe('recuperarSesion', () => {
+  beforeEach(() => {
+    mocks.getSession.mockResolvedValue({
+      data: {
+        session: {
+          user: { id: perfilValido.id }
+        }
+      },
+      error: null
+    });
+
+    mocks.getUser.mockResolvedValue({
+      data: {
+        user: { id: perfilValido.id }
+      },
+      error: null
+    });
+  });
+
+  it('recupera el perfil cuando existe una sesión válida', async () => {
+    const perfil = await recuperarSesion();
+
+    expect(perfil).toEqual(perfilValido);
+    expect(mocks.getSession).toHaveBeenCalledOnce();
+    expect(mocks.getUser).toHaveBeenCalledOnce();
+    expect(mocks.eq).toHaveBeenCalledWith(
+      'id',
+      perfilValido.id
+    );
+  });
+
+  it('devuelve null cuando no existe una sesión activa', async () => {
+    mocks.getSession.mockResolvedValue({
+      data: { session: null },
+      error: null
+    });
+
+    await expect(recuperarSesion()).resolves.toBeNull();
+
+    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it('informa cuando no se puede recuperar la sesión', async () => {
+    mocks.getSession.mockResolvedValue({
+      data: { session: null },
+      error: { message: 'Error de sesión' }
+    });
+
+    await expect(recuperarSesion()).rejects.toThrow(
+      'No se pudo recuperar la sesión.'
+    );
+
+    expect(mocks.getUser).not.toHaveBeenCalled();
+  });
+
+  it('rechaza una sesión que no puede verificarse', async () => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: null },
+      error: { message: 'Sesión inválida' }
+    });
+
+    await expect(recuperarSesion()).rejects.toThrow(
+      'No se pudo verificar la sesión.'
+    );
+
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it('rechaza una sesión sin usuario verificado', async () => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: null },
+      error: null
+    });
+
+    await expect(recuperarSesion()).rejects.toThrow(
+      'No se pudo verificar la sesión.'
+    );
+
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it('rechaza la recuperación cuando no existe un perfil', async () => {
+    mocks.single.mockResolvedValue({
+      data: null,
+      error: null
+    });
+
+    await expect(recuperarSesion()).rejects.toThrow(
+      'No se pudo obtener el perfil del usuario.'
+    );
+  });
+
+  it('rechaza la recuperación de cuentas desactivadas', async () => {
+    mocks.single.mockResolvedValue({
+      data: {
+        ...perfilValido,
+        activo: false
+      },
+      error: null
+    });
+
+    await expect(recuperarSesion()).rejects.toThrow(
+      'La cuenta se encuentra desactivada.'
+    );
+  });
+
+  it('rechaza la recuperación de perfiles con roles inválidos', async () => {
+    mocks.single.mockResolvedValue({
+      data: {
+        ...perfilValido,
+        rol: 'desconocido'
+      },
+      error: null
+    });
+
+    await expect(recuperarSesion()).rejects.toThrow(
+      'El usuario tiene un rol no válido.'
+    );
+  });
 });
