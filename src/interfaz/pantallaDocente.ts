@@ -2,7 +2,14 @@ import './pantallaDocente.css';
 
 import type { PerfilUsuario } from '../autenticacion/perfilUsuario';
 import type { SeccionDocente } from '../docentes/seccionDocente';
-import { obtenerSeccionesDocente } from '../docentes/servicioDocente';
+import {
+  obtenerSeccionesDocente,
+  obtenerEstudiantesDocente
+} from '../docentes/servicioDocente';
+
+import {
+  mostrarListaEstudiantesDocente
+} from './listaEstudiantesDocente';
 
 export function mostrarPantallaDocente(
   contenedor: HTMLElement,
@@ -36,10 +43,10 @@ export function mostrarPantallaDocente(
             Mis secciones
           </a>
 
-          <button type="button" disabled>
+          <a href="#docente-estudiantes">
             <span aria-hidden="true">♧</span>
             Estudiantes
-          </button>
+         </a>
 
           <button type="button" disabled>
             <span aria-hidden="true">▥</span>
@@ -125,8 +132,8 @@ export function mostrarPantallaDocente(
               </span>
 
               <h3>Mis estudiantes</h3>
-              <strong>—</strong>
-              <p>Próximamente</p>
+                <strong id="docente-total-estudiantes">—</strong>
+                <p>Estudiantes asignados</p>
             </article>
 
             <article class="docente-tarjeta">
@@ -162,7 +169,23 @@ export function mostrarPantallaDocente(
               <p>Cargando tus secciones...</p>
             </div>
           </section>
+<section
+  class="docente-estudiantes"
+  id="docente-estudiantes"
+>
+  <h2>Mis estudiantes</h2>
 
+  <p class="docente-estudiantes-descripcion">
+    Conoce a los pequeños lectores de tus secciones.
+  </p>
+
+  <div
+    id="docente-lista-estudiantes"
+    aria-live="polite"
+  >
+    <p>Cargando tus estudiantes...</p>
+  </div>
+</section>
           <section class="docente-accesos">
             <h2>Accesos rápidos</h2>
 
@@ -241,6 +264,7 @@ async function cargarSecciones(
     total.textContent = String(secciones.length);
 
     mostrarSecciones(lista, secciones);
+    void cargarEstudiantes(contenedor, secciones);
   } catch {
     lista.textContent =
       'No pudimos cargar tus secciones. Intenta nuevamente.';
@@ -340,4 +364,64 @@ function configurarCierreSesion(
       boton.disabled = false;
     }
   });
+}
+
+
+async function cargarEstudiantes(
+  contenedor: HTMLElement,
+  secciones: readonly SeccionDocente[]
+): Promise<void> {
+  const lista = contenedor.querySelector<HTMLElement>(
+    '#docente-lista-estudiantes'
+  );
+
+  const total = contenedor.querySelector(
+    '#docente-total-estudiantes'
+  );
+
+  if (!lista || !total) {
+    return;
+  }
+
+  try {
+    const estudiantes = await obtenerEstudiantesDocente();
+
+    const idsSecciones = new Set(
+      secciones.map((seccion) => seccion.id)
+    );
+
+    const estudiantesAsignados = estudiantes.filter(
+      (estudiante) =>
+        idsSecciones.has(estudiante.seccion_id)
+    );
+
+    total.textContent = String(
+      estudiantesAsignados.length
+    );
+
+    mostrarListaEstudiantesDocente(
+      lista,
+      estudiantesAsignados,
+      secciones
+    );
+  } catch {
+    total.textContent = '—';
+
+    lista.textContent =
+      'No pudimos cargar tus estudiantes. Intenta nuevamente.';
+
+    const reintentar = document.createElement('button');
+
+    reintentar.type = 'button';
+    reintentar.className = 'docente-reintentar';
+    reintentar.textContent = 'Reintentar';
+
+    reintentar.addEventListener('click', () => {
+      lista.textContent = 'Cargando tus estudiantes...';
+
+      void cargarEstudiantes(contenedor, secciones);
+    });
+
+    lista.appendChild(reintentar);
+  }
 }
