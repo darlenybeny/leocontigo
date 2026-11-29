@@ -254,9 +254,23 @@ async function cargarSecciones(
     '#docente-total-secciones'
   );
 
-  if (!lista || !total) {
+  const listaEstudiantes = contenedor.querySelector<HTMLElement>(
+    '#docente-lista-estudiantes'
+  );
+
+  const totalEstudiantes = contenedor.querySelector(
+    '#docente-total-estudiantes'
+  );
+
+  if (!lista || !total || !listaEstudiantes || !totalEstudiantes) {
     return;
   }
+
+  lista.textContent = 'Cargando tus secciones...';
+  listaEstudiantes.textContent = 'Cargando tus estudiantes...';
+
+  total.textContent = '—';
+  totalEstudiantes.textContent = '—';
 
   try {
     const secciones = await obtenerSeccionesDocente();
@@ -264,10 +278,17 @@ async function cargarSecciones(
     total.textContent = String(secciones.length);
 
     mostrarSecciones(lista, secciones);
+
     void cargarEstudiantes(contenedor, secciones);
   } catch {
+    total.textContent = '—';
+    totalEstudiantes.textContent = '—';
+
     lista.textContent =
       'No pudimos cargar tus secciones. Intenta nuevamente.';
+
+    listaEstudiantes.textContent =
+      'No pudimos cargar tus estudiantes porque tus secciones no están disponibles. Reintenta desde Mis secciones.';
 
     const reintentar = document.createElement('button');
 
@@ -276,7 +297,6 @@ async function cargarSecciones(
     reintentar.textContent = 'Reintentar';
 
     reintentar.addEventListener('click', () => {
-      lista.textContent = 'Cargando tus secciones...';
       void cargarSecciones(contenedor);
     });
 
