@@ -426,7 +426,10 @@
   font-weight: 700;
 }
 
+
 .docente-reintentar {
+  display: block;
+  margin-top: 12px;
   justify-self: start;
   padding: 10px 20px;
   border: none;
@@ -437,6 +440,7 @@
   font-weight: 700;
   cursor: pointer;
 }
+
 
 /* ========================================
    ACCESOS RÁPIDOS
