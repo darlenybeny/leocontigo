@@ -305,15 +305,17 @@ Deno.test("Controla la ausencia de la clave administrativa", async () => {
 
 function simularRegistro(
   opciones: {
-    usuarioDuplicado?: boolean;
-    errorPerfil?: boolean;
-  } = {}
+  usuarioDuplicado?: boolean;
+  errorPerfil?: boolean;
+  errorCompensacion?: boolean;
+} = {}
 ) {
   const operaciones = {
-    cuentaCreada: false,
-    perfilGuardado: false,
-    cuentaEliminada: false,
-  };
+  cuentaCreada: false,
+  perfilGuardado: false,
+  cuentaEliminada: false,
+  compensacionIntentada: false,
+};
 
   const clienteAdmin = {
     auth: {
@@ -337,9 +339,17 @@ function simularRegistro(
         },
 
         deleteUser: async () => {
-          operaciones.cuentaEliminada = true;
-          return { error: null };
-        },
+  operaciones.compensacionIntentada = true;
+
+  if (opciones.errorCompensacion) {
+    return {
+      error: { message: "Error al eliminar la cuenta" },
+    };
+  }
+
+  operaciones.cuentaEliminada = true;
+  return { error: null };
+},
       },
     },
 
@@ -453,5 +463,44 @@ Deno.test("Elimina la cuenta si falla el registro del perfil", async () => {
 
   if (!operaciones.cuentaEliminada) {
     throw new Error("No se ejecuto la compensacion");
+  }
+});
+
+Deno.test("Controla el fallo de la operacion compensatoria", async () => {
+  const { crearCliente, operaciones } = simularRegistro({
+    errorPerfil: true,
+    errorCompensacion: true,
+  });
+
+  const respuesta = await procesarSolicitud(
+    crearSolicitudConDatos(datosEstudiantePrueba),
+    crearCliente,
+    obtenerVariablesRegistro
+  );
+
+  if (respuesta.status !== 500) {
+    throw new Error("Se esperaba el estado 500");
+  }
+
+  if (!operaciones.cuentaCreada) {
+    throw new Error("Se debia crear la cuenta inicialmente");
+  }
+
+  if (operaciones.perfilGuardado) {
+    throw new Error("El perfil no debia guardarse");
+  }
+
+  if (!operaciones.compensacionIntentada) {
+    throw new Error("Se debia intentar la compensacion");
+  }
+
+  if (operaciones.cuentaEliminada) {
+    throw new Error("La eliminacion debia fallar");
+  }
+
+  const contenido = await respuesta.json();
+
+  if (contenido.error !== "No se pudo completar el registro") {
+    throw new Error("Mensaje de error incorrecto");
   }
 });
