@@ -2,6 +2,7 @@ import './pantallaDocente.css';
 
 import type { PerfilUsuario } from '../autenticacion/perfilUsuario';
 import type { SeccionDocente } from '../docentes/seccionDocente';
+import { mostrarFormularioRegistroEstudiante } from './formularioRegistroEstudiante';
 import {
   obtenerSeccionesDocente,
   obtenerEstudiantesDocente
@@ -189,21 +190,22 @@ export function mostrarPantallaDocente(
           <section class="docente-accesos">
             <h2>Accesos rápidos</h2>
 
-            <div class="docente-accesos-lista">
-              <button type="button" disabled>
-                <span aria-hidden="true">➕</span>
-                Registrar estudiante
-                <small>Próximamente</small>
-              </button>
+           <div class="docente-accesos-lista">
+  <button type="button" data-registrar-estudiante disabled>
+    <span aria-hidden="true">➕</span>
+    Registrar estudiante
+    <small>Crear una nueva cuenta</small>
+  </button>
 
-              <button type="button" disabled>
-                <span aria-hidden="true">📊</span>
-                Consultar progreso
-                <small>Próximamente</small>
-              </button>
-            </div>
+  <button type="button" disabled>
+    <span aria-hidden="true">📊</span>
+    Consultar progreso
+    <small>Próximamente</small>
+  </button>
+</div>
           </section>
 
+          <div data-formulario-registro hidden></div>
         </main>
 
         <footer class="docente-footer">
@@ -280,6 +282,7 @@ async function cargarSecciones(
     mostrarSecciones(lista, secciones);
 
     void cargarEstudiantes(contenedor, secciones);
+    configurarRegistroEstudiante(contenedor, secciones);
   } catch {
     total.textContent = '—';
     totalEstudiantes.textContent = '—';
@@ -444,4 +447,51 @@ async function cargarEstudiantes(
 
     lista.appendChild(reintentar);
   }
+}
+function configurarRegistroEstudiante(
+  contenedor: HTMLElement,
+  secciones: readonly SeccionDocente[]
+): void {
+  const boton = contenedor.querySelector<HTMLButtonElement>(
+    '[data-registrar-estudiante]'
+  );
+
+  const espacioFormulario = contenedor.querySelector<HTMLElement>(
+    '[data-formulario-registro]'
+  );
+
+  if (!boton || !espacioFormulario) {
+    return;
+  }
+
+  boton.disabled = !secciones.some(
+    (seccion) => seccion.activa
+  );
+
+  const cerrarFormulario = (): void => {
+  espacioFormulario.hidden = true;
+  espacioFormulario.replaceChildren();
+  boton.disabled = false;
+  boton.focus();
+};
+
+  boton.onclick = () => {
+    boton.disabled = true;
+    espacioFormulario.hidden = false;
+
+    mostrarFormularioRegistroEstudiante(
+      espacioFormulario,
+      secciones,
+      () => {
+        cerrarFormulario();
+        void cargarEstudiantes(contenedor, secciones);
+      },
+      cerrarFormulario
+    );
+
+    espacioFormulario.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  };
 }
