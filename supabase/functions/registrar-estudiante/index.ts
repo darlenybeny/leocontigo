@@ -97,7 +97,7 @@ export async function procesarSolicitud(
       );
     }
 
-    let datos;
+    let datos: unknown;
 
     try {
       datos = await solicitud.json();
@@ -108,7 +108,7 @@ export async function procesarSolicitud(
       );
     }
 
-    if (!validarEstudiante(datos).valido) {
+    if (!validarEstudiante(datos)) {
       return responder(
         { error: "Los datos del estudiante no son validos" },
         400

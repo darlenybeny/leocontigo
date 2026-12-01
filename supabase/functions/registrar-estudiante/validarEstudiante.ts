@@ -2,6 +2,14 @@ const LONGITUD_MAXIMA_NOMBRE = 100;
 const LONGITUD_MINIMA_CONTRASENA = 8;
 const FORMATO_USUARIO = /^[a-z0-9]{4,20}$/;
 
+export interface DatosEstudiante {
+  nombres: string;
+  apellidos: string;
+  usuario: string;
+  contrasena: string;
+  seccionId: number;
+}
+
 function esNombreValido(valor: unknown): boolean {
   return (
     typeof valor === "string" &&
@@ -12,9 +20,9 @@ function esNombreValido(valor: unknown): boolean {
 
 export function validarEstudiante(
   datos: unknown
-): { valido: boolean } {
+): datos is DatosEstudiante {
   if (typeof datos !== "object" || datos === null) {
-    return { valido: false };
+    return false;
   }
 
   const estudiante = datos as Record<string, unknown>;
@@ -23,21 +31,21 @@ export function validarEstudiante(
     estudiante;
 
   if (!esNombreValido(nombres) || !esNombreValido(apellidos)) {
-    return { valido: false };
+    return false;
   }
 
   if (
     typeof usuario !== "string" ||
     !FORMATO_USUARIO.test(usuario.trim().toLowerCase())
   ) {
-    return { valido: false };
+    return false;
   }
 
   if (
     typeof contrasena !== "string" ||
     contrasena.length < LONGITUD_MINIMA_CONTRASENA
   ) {
-    return { valido: false };
+    return false;
   }
 
   if (
@@ -45,8 +53,8 @@ export function validarEstudiante(
     !Number.isSafeInteger(seccionId) ||
     seccionId <= 0
   ) {
-    return { valido: false };
+    return false;
   }
 
-  return { valido: true };
+  return true;
 }

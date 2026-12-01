@@ -11,7 +11,7 @@ const estudianteValido = {
 Deno.test("Acepta los datos de un estudiante valido", () => {
   const resultado = validarEstudiante(estudianteValido);
 
-  if (!resultado.valido) {
+  if (!resultado) {
     throw new Error("El estudiante deberia ser valido");
   }
 });
@@ -79,7 +79,7 @@ for (const caso of casosInvalidos) {
 
     const resultado = validarEstudiante(datos);
 
-    if (resultado.valido) {
+    if (resultado) {
       throw new Error(caso.descripcion);
     }
   });
