@@ -27,11 +27,23 @@ jobs:
           node-version: '24'
           cache: npm
 
+      - name: Configurar Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.9.8'
+
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Ejecutar pruebas unitarias
+      - name: Ejecutar pruebas del frontend
         run: npm test
+
+      - name: Ejecutar pruebas del backend
+        run: npm run test:backend
+
+      - name: Verificar tipos del backend
+        run: deno check --config supabase/functions/registrar-estudiante/deno.json supabase/functions/registrar-estudiante/index.ts
 
       - name: Compilar proyecto
         run: npm run build
+        
