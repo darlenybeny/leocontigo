@@ -186,16 +186,41 @@ export async function procesarSolicitud(
       );
     }
 
-    const { error: errorRegistro } = await supabaseAdmin
+    let errorRegistro: unknown = null;
+
+try {
+  const resultado = await supabaseAdmin
+    .from("perfiles")
+    .insert({
+      id: cuenta.user.id,
+      nombres: datos.nombres.trim(),
+      apellidos: datos.apellidos.trim(),
+      rol: "estudiante",
+      seccion_id: datos.seccionId,
+      activo: true,
+    });
+
+  errorRegistro = resultado.error;
+} catch {
+  const { data: perfilExistente, error: errorConsulta } =
+    await supabaseAdmin
       .from("perfiles")
-      .insert({
-        id: cuenta.user.id,
-        nombres: datos.nombres.trim(),
-        apellidos: datos.apellidos.trim(),
-        rol: "estudiante",
-        seccion_id: datos.seccionId,
-        activo: true,
-      });
+      .select("id")
+      .eq("id", cuenta.user.id)
+      .maybeSingle();
+
+  if (errorConsulta || !perfilExistente) {
+    console.error(
+      "Estado del registro incierto:",
+      cuenta.user.id
+    );
+
+    return responder(
+      { error: "No se pudo confirmar el registro" },
+      500
+    );
+  }
+}
 
     if (errorRegistro) {
       const { error: errorCompensacion } =

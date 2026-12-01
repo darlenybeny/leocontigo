@@ -305,10 +305,11 @@ Deno.test("Controla la ausencia de la clave administrativa", async () => {
 
 function simularRegistro(
   opciones: {
-  usuarioDuplicado?: boolean;
-  errorPerfil?: boolean;
-  errorCompensacion?: boolean;
-} = {}
+    usuarioDuplicado?: boolean;
+    errorPerfil?: boolean;
+    errorCompensacion?: boolean;
+    excepcionPerfil?: boolean;
+  } = {}
 ) {
   const operaciones = {
   cuentaCreada: false,
@@ -354,19 +355,33 @@ function simularRegistro(
     },
 
     from: () => ({
-      insert: async () => {
-        if (opciones.errorPerfil) {
-          return {
-            error: { message: "Error de registro" },
-          };
-        }
-
-        operaciones.perfilGuardado = true;
-        return { error: null };
-      },
+  select: () => ({
+    eq: () => ({
+      maybeSingle: async () => ({
+        data: operaciones.perfilGuardado
+          ? { id: "estudiante-prueba" }
+          : null,
+        error: null,
+      }),
     }),
-  };
+  }),
 
+  insert: async () => {
+    if (opciones.excepcionPerfil) {
+      throw new Error("Interrupcion de conexion");
+    }
+
+    if (opciones.errorPerfil) {
+      return {
+        error: { message: "Error de registro" },
+      };
+    }
+
+    operaciones.perfilGuardado = true;
+    return { error: null };
+  },
+}),
+};
   const clienteDocente = simularSupabase(
     true,
     { rol: "docente", activo: true },
@@ -503,4 +518,34 @@ Deno.test("Controla el fallo de la operacion compensatoria", async () => {
   if (contenido.error !== "No se pudo completar el registro") {
     throw new Error("Mensaje de error incorrecto");
   }
+});
+
+Deno.test("Detecta una excepcion durante el registro del perfil", async () => {
+  const { crearCliente, operaciones } = simularRegistro({
+    excepcionPerfil: true,
+  });
+
+  const respuesta = await procesarSolicitud(
+    crearSolicitudConDatos(datosEstudiantePrueba),
+    crearCliente,
+    obtenerVariablesRegistro
+  );
+
+  if (respuesta.status !== 500) {
+    throw new Error("Se esperaba el estado 500");
+  }
+
+  if (!operaciones.cuentaCreada) {
+    throw new Error("Se debia crear la cuenta inicialmente");
+  }
+
+  if (operaciones.compensacionIntentada) {
+  throw new Error("No se debe eliminar una cuenta con estado incierto");
+}
+
+const contenido = await respuesta.json();
+
+if (contenido.error !== "No se pudo confirmar el registro") {
+  throw new Error("Mensaje de error incorrecto");
+}
 });
