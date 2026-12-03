@@ -1,0 +1,200 @@
+
+/* ========================================
+   LEOCONTIGO - REGISTRO DE ESTUDIANTES
+   ======================================== */
+
+.registro-estudiante {
+  padding: 28px;
+  margin-top: 24px;
+  border: 1px solid var(--docente-borde);
+  border-radius: 24px;
+  background: #ffffff;
+  scroll-margin-top: 24px;
+}
+
+.registro-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--docente-borde);
+}
+
+.registro-icono {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: #eee5ff;
+  font-size: 28px;
+}
+
+.registro-encabezado h2 {
+  margin: 0 0 6px;
+  color: var(--docente-morado-oscuro);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.registro-encabezado p {
+  margin: 0;
+  color: var(--docente-texto-suave);
+  font-size: 14px;
+}
+
+.registro-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.registro-formulario h3 {
+  margin: 8px 0 0;
+  color: var(--docente-morado-oscuro);
+  font-size: 17px;
+}
+
+.registro-fila {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.registro-formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--docente-texto);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.registro-formulario input:not([type="checkbox"]),
+.registro-formulario select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid #e5dcef;
+  border-radius: 12px;
+  background: #fcfaff;
+  color: var(--docente-texto);
+  font: inherit;
+  font-weight: 400;
+  transition: border-color 0.2s ease;
+}
+
+.registro-formulario input::placeholder {
+  color: #a69ab3;
+}
+
+.registro-formulario input:focus,
+.registro-formulario select:focus {
+  outline: 2px solid #ddd0fa;
+  border-color: var(--docente-morado);
+}
+
+.registro-formulario small {
+  color: var(--docente-texto-suave);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.registro-formulario .registro-ver-contrasena {
+  flex-direction: row;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.registro-ver-contrasena input {
+  accent-color: var(--docente-morado);
+}
+
+.registro-aviso {
+  padding: 16px;
+  border-radius: 14px;
+  background: #f3edff;
+  color: #7047a6;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.registro-mensaje {
+  margin: 0;
+  color: #b33b3b;
+  font-size: 14px;
+}
+
+.registro-mensaje:empty {
+  display: none;
+}
+
+.registro-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--docente-borde);
+}
+
+.registro-acciones button {
+  padding: 13px 22px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.registro-cancelar {
+  border: 1px solid #e5dcef;
+  background: #ffffff;
+  color: #7951b5;
+}
+
+.registro-cancelar:hover {
+  background: #f5efff;
+}
+
+.registro-guardar {
+  border: 1px solid transparent;
+  background: var(--docente-morado);
+  color: #ffffff;
+}
+
+.registro-guardar:hover:not(:disabled) {
+  background: #6d28d9;
+}
+
+.registro-acciones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Diseño responsivo */
+
+@media (max-width: 600px) {
+  .registro-estudiante {
+    padding: 18px;
+  }
+
+  .registro-fila {
+    grid-template-columns: 1fr;
+  }
+
+  .registro-encabezado h2 {
+    font-size: 20px;
+  }
+
+  .registro-acciones {
+    flex-direction: column-reverse;
+  }
+
+  .registro-acciones button {
+    width: 100%;
+  }
+}
