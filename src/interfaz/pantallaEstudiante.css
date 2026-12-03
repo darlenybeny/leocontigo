@@ -1,0 +1,333 @@
+
+.estudiante-pagina {
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24px max(5%, calc((100% - 1100px) / 2));
+  background: linear-gradient(145deg, #f5efff, #edf7ff);
+  color: #39245c;
+  text-align: left;
+}
+
+.estudiante-pagina *,
+.estudiante-pagina *::before,
+.estudiante-pagina *::after {
+  box-sizing: border-box;
+}
+
+.estudiante-pagina [hidden] {
+  display: none !important;
+}
+
+.estudiante-navegacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.estudiante-marca {
+  font-size: 26px;
+  font-weight: 800;
+  color: #6935bb;
+}
+
+.estudiante-marca span {
+  color: #9870e0;
+}
+
+.estudiante-salir {
+  background: white;
+  color: #7545bf;
+  border: 1px solid #e3d5f7;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.estudiante-salir:hover {
+  background: #f0e7ff;
+}
+
+.estudiante-bienvenida {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 36px;
+  border-radius: 28px;
+  background: linear-gradient(120deg, #7745cf, #9b6bea);
+  color: white;
+  box-shadow: 0 12px 30px rgba(119, 69, 207, .18);
+}
+
+.estudiante-etiqueta {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, .18);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.estudiante-bienvenida h1 {
+  margin: 16px 0 10px;
+  font-size: clamp(30px, 5vw, 46px);
+  line-height: 1.2;
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+.estudiante-bienvenida p {
+  max-width: 470px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #fff;
+}
+
+.estudiante-mascota {
+  flex-shrink: 0;
+  width: 160px;
+  animation: estudiante-flotar 3s ease-in-out infinite;
+}
+
+.estudiante-mascota svg {
+  display: block;
+  width: 100%;
+}
+
+@keyframes estudiante-flotar {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.estudiante-progreso,
+.estudiante-aventuras {
+  margin-top: 36px;
+}
+
+.estudiante-pagina h2 {
+  margin: 0 0 16px;
+  color: #43286b;
+  font-size: 26px;
+}
+
+.estudiante-estadisticas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.estudiante-estadistica {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  background: white;
+  border: 1px solid #e9dff7;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 5px 16px rgba(76, 40, 130, .05);
+}
+
+.estudiante-estadistica span {
+  font-size: 32px;
+}
+
+.estudiante-estadistica strong {
+  font-size: 30px;
+  color: #7545bf;
+}
+
+.estudiante-estadistica p {
+  margin: 0;
+  font-size: 14px;
+  color: #66567c;
+}
+
+.estudiante-nota {
+  color: #76658d;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.estudiante-aventuras > p {
+  color: #75648c;
+  margin-bottom: 20px;
+}
+
+.estudiante-lecturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+}
+
+.estudiante-tarjeta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e9dff7;
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(76, 40, 130, .07);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.estudiante-tarjeta:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(76, 40, 130, .13);
+}
+
+.estudiante-portada {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 180px;
+  background: linear-gradient(135deg, #dff4d8, #e4d8ff);
+  font-size: 65px;
+}
+
+.estudiante-portada img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.estudiante-tarjeta-contenido {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  gap: 12px;
+}
+
+.estudiante-nivel {
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #e3f5e8;
+  color: #287044;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.estudiante-tarjeta h3 {
+  margin: 0;
+  color: #43286b;
+  font-size: 21px;
+}
+
+.estudiante-tarjeta p {
+  margin: 0;
+  color: #75648c;
+  line-height: 1.6;
+}
+
+.estudiante-boton {
+  width: 100%;
+  margin-top: auto;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #7944d5;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.estudiante-boton:hover {
+  background: #6533bc;
+}
+
+.estudiante-pagina button:focus-visible {
+  outline: 3px solid #4c258e;
+  outline-offset: 4px;
+}
+
+.estudiante-pagina button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.estudiante-mensaje:not(:empty) {
+  padding: 28px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: white;
+  color: #75648c;
+  text-align: center;
+}
+
+.estudiante-error {
+  color: #b42318;
+}
+
+.estudiante-footer {
+  margin-top: 45px;
+  padding: 20px 0;
+  text-align: center;
+  color: #88759f;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .estudiante-pagina {
+    padding: 18px;
+  }
+
+  .estudiante-bienvenida {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .estudiante-mascota {
+    width: 125px;
+  }
+
+  .estudiante-estadisticas {
+    gap: 8px;
+  }
+
+  .estudiante-estadistica {
+    padding: 16px 6px;
+  }
+
+  .estudiante-estadistica p {
+    font-size: 12px;
+  }
+
+  .estudiante-marca {
+    font-size: 21px;
+  }
+
+  .estudiante-salir {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .estudiante-lecturas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .estudiante-mascota {
+    animation: none;
+  }
+
+  .estudiante-tarjeta {
+    transition: none;
+  }
+}

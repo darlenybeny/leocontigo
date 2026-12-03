@@ -7,6 +7,7 @@ import { mostrarPantallaDesafio } from './interfaz/pantallaDesafio';
 import { mostrarPantallaResultados } from './interfaz/pantallaResultados';
 import { mostrarPantallaLogin } from './interfaz/pantallaLogin';
 import { mostrarPantallaDocente } from './interfaz/pantallaDocente';
+import { mostrarPantallaEstudiante } from './interfaz/pantallaEstudiante';
 
 import type { PerfilUsuario } from './autenticacion/perfilUsuario';
 import {
@@ -53,6 +54,24 @@ function irAlLogin(
 function irAlAreaPrivada(
   perfil: PerfilUsuario
 ): void {
+    if (perfil.rol === 'estudiante') {
+    mostrarPantallaEstudiante(
+      contenedor,
+      perfil,
+      (lectura) => {
+        window.alert(
+          `Próximamente podrás leer: ${lectura.titulo}`
+        );
+      },
+      async () => {
+        await cerrarSesion();
+        irAlInicio();
+      }
+    );
+
+    window.scrollTo(0, 0);
+    return;
+  }
   if (perfil.rol === 'docente') {
     mostrarPantallaDocente(
       contenedor,
