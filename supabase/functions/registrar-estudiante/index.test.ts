@@ -520,7 +520,8 @@ Deno.test("Controla el fallo de la operacion compensatoria", async () => {
   }
 });
 
-Deno.test("Detecta una excepcion durante el registro del perfil", async () => {
+
+Deno.test("Elimina la cuenta si ocurre una excepcion y el perfil no existe", async () => {
   const { crearCliente, operaciones } = simularRegistro({
     excepcionPerfil: true,
   });
@@ -539,13 +540,21 @@ Deno.test("Detecta una excepcion durante el registro del perfil", async () => {
     throw new Error("Se debia crear la cuenta inicialmente");
   }
 
-  if (operaciones.compensacionIntentada) {
-  throw new Error("No se debe eliminar una cuenta con estado incierto");
-}
+  if (operaciones.perfilGuardado) {
+    throw new Error("El perfil no debia guardarse");
+  }
 
-const contenido = await respuesta.json();
+  if (!operaciones.compensacionIntentada) {
+    throw new Error("Se debia intentar la compensacion");
+  }
 
-if (contenido.error !== "No se pudo confirmar el registro") {
-  throw new Error("Mensaje de error incorrecto");
-}
+  if (!operaciones.cuentaEliminada) {
+    throw new Error("No se elimino la cuenta huerfana");
+  }
+
+  const contenido = await respuesta.json();
+
+  if (contenido.error !== "No se pudo completar el registro") {
+    throw new Error("Mensaje de error incorrecto");
+  }
 });
