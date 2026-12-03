@@ -3,11 +3,24 @@ import './style.css';
 
 import { mostrarPantallaInicio } from './interfaz/pantallaInicio';
 import { mostrarPantallaLectura } from './interfaz/pantallaLectura';
-import { mostrarPantallaDesafio } from './interfaz/pantallaDesafio';
+import {
+  mostrarPantallaDesafio,
+  mostrarDesafioEstudiante
+} from './interfaz/pantallaDesafio';
 import { mostrarPantallaResultados } from './interfaz/pantallaResultados';
 import { mostrarPantallaLogin } from './interfaz/pantallaLogin';
 import { mostrarPantallaDocente } from './interfaz/pantallaDocente';
 import { mostrarPantallaEstudiante } from './interfaz/pantallaEstudiante';
+import type { LecturaEstudiante } from './estudiantes/lecturaEstudiante';
+
+import type { LecturaPublica } from './lecturas/tipos';
+import {
+  obtenerPreguntasLectura
+} from './estudiantes/servicioEstudiante';
+
+import {
+  adaptarLecturaEstudiante
+} from './estudiantes/adaptarLecturaEstudiante';
 
 import type { PerfilUsuario } from './autenticacion/perfilUsuario';
 import {
@@ -59,10 +72,8 @@ function irAlAreaPrivada(
       contenedor,
       perfil,
       (lectura) => {
-        window.alert(
-          `Próximamente podrás leer: ${lectura.titulo}`
-        );
-      },
+  irALecturaEstudiante(lectura, perfil);
+},
       async () => {
         await cerrarSesion();
         irAlInicio();
@@ -141,6 +152,111 @@ function irAlAreaPrivada(
   });
 
   window.scrollTo(0, 0);
+}
+
+
+function irALecturaEstudiante(
+  lectura: LecturaEstudiante,
+  perfil: PerfilUsuario
+): void {
+  const contenidoLectura = adaptarLecturaEstudiante(lectura);
+
+  mostrarPantallaLectura(
+    contenedor,
+    contenidoLectura,
+    () => {
+      void irAlDesafioEstudiante(lectura, perfil);
+    },
+    () => {
+      irAlAreaPrivada(perfil);
+    }
+  );
+
+  window.scrollTo(0, 0);
+}
+
+async function irAlDesafioEstudiante(
+  lectura: LecturaEstudiante,
+  perfil: PerfilUsuario
+): Promise<void> {
+  contenedor.innerHTML = `
+    <main class="login-pagina">
+      <section class="login-contenido" role="status">
+        <h1>Preparando tu desafío...</h1>
+        <p>Lumi está preparando tus preguntas.</p>
+      </section>
+    </main>
+  `;
+
+  window.scrollTo(0, 0);
+
+  try {
+    const preguntas = await obtenerPreguntasLectura(
+      lectura.id
+    );
+
+    const lecturaPublica: LecturaPublica = {
+  ...adaptarLecturaEstudiante(lectura),
+  preguntas
+};
+
+    mostrarDesafioEstudiante(
+      contenedor,
+      lecturaPublica,
+      () => {
+        window.alert(
+          '¡Desafío completado! La evaluación estará disponible próximamente.'
+        );
+
+        irAlAreaPrivada(perfil);
+      },
+      () => {
+        irALecturaEstudiante(lectura, perfil);
+      }
+    );
+
+    window.scrollTo(0, 0);
+  } catch {
+    contenedor.innerHTML = `
+      <main class="login-pagina">
+        <section class="login-contenido">
+          <h1>No pudimos cargar tu desafío</h1>
+
+          <p>
+            No te preocupes. Puedes intentarlo nuevamente.
+          </p>
+
+          <button
+            class="login-boton"
+            id="reintentar-desafio"
+            type="button"
+          >
+            Reintentar
+          </button>
+
+          <button
+            class="login-boton"
+            id="regresar-lectura"
+            type="button"
+          >
+            Volver a la lectura
+          </button>
+        </section>
+      </main>
+    `;
+
+    contenedor
+      .querySelector('#reintentar-desafio')
+      ?.addEventListener('click', () => {
+        void irAlDesafioEstudiante(lectura, perfil);
+      });
+
+    contenedor
+      .querySelector('#regresar-lectura')
+      ?.addEventListener('click', () => {
+        irALecturaEstudiante(lectura, perfil);
+      });
+  }
 }
 
 function irALectura(): void {
