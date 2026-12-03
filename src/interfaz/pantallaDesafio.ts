@@ -1,8 +1,24 @@
-import type { Lectura, Pregunta } from '../lecturas/tipos';
+
+import type {
+  Lectura,
+  LecturaPublica,
+  PreguntaPublica
+} from '../lecturas/tipos';
+
 import { esRespuestaCorrecta } from '../evaluacion/esRespuestaCorrecta';
 import './pantallaDesafio.css';
 
 type Respuestas = Record<string, string>;
+
+interface Retroalimentacion {
+  readonly correcta: boolean;
+  readonly explicacion: string;
+}
+
+type EvaluadorPregunta = (
+  preguntaId: string,
+  respuesta: string
+) => Retroalimentacion;
 
 export function mostrarPantallaDesafio(
   contenedor: HTMLElement,
@@ -10,8 +26,81 @@ export function mostrarPantallaDesafio(
   alFinalizar: (respuestas: Respuestas) => void,
   alVolverLectura: () => void
 ): void {
+  mostrarDesafio(
+    contenedor,
+    lectura,
+    alFinalizar,
+    alVolverLectura,
+    (preguntaId, respuesta) => {
+      const pregunta = lectura.preguntas.find(
+        (elemento) => elemento.id === preguntaId
+      );
+
+      if (!pregunta) {
+        throw new Error('No se encontró la pregunta.');
+      }
+
+      return {
+        correcta: esRespuestaCorrecta(
+          respuesta,
+          pregunta.respuestaCorrecta
+        ),
+        explicacion: pregunta.explicacion
+      };
+    }
+  );
+}
+
+export function mostrarDesafioEstudiante(
+  contenedor: HTMLElement,
+  lectura: LecturaPublica,
+  alFinalizar: (respuestas: Respuestas) => void,
+  alVolverLectura: () => void
+): void {
+  mostrarDesafio(
+    contenedor,
+    lectura,
+    alFinalizar,
+    alVolverLectura
+  );
+}
+
+function mostrarDesafio(
+  contenedor: HTMLElement,
+  lectura: LecturaPublica,
+  alFinalizar: (respuestas: Respuestas) => void,
+  alVolverLectura: () => void,
+  evaluarPregunta?: EvaluadorPregunta
+): void {
   let indiceActual = 0;
   const respuestas: Respuestas = {};
+
+  if (lectura.preguntas.length === 0) {
+    contenedor.innerHTML = `
+      <main class="pantalla-desafio">
+        <section class="desafio-contenedor">
+          <article class="desafio-tarjeta">
+            <h1>¡Pronto tendrás un nuevo desafío!</h1>
+            <p>Esta aventura todavía no tiene preguntas.</p>
+
+            <button
+              class="desafio-siguiente"
+              id="volver-lectura"
+              type="button"
+            >
+              Volver a la lectura
+            </button>
+          </article>
+        </section>
+      </main>
+    `;
+
+    contenedor
+      .querySelector('#volver-lectura')
+      ?.addEventListener('click', alVolverLectura);
+
+    return;
+  }
 
   function mostrarPreguntaActual(): void {
     const pregunta = lectura.preguntas[indiceActual];
@@ -33,15 +122,35 @@ export function mostrarPantallaDesafio(
       titulo.textContent = pregunta.enunciado;
     }
 
-    mostrarOpciones(contenedor, pregunta, (respuesta) => {
-      respuestas[pregunta.id] = respuesta;
+    mostrarOpciones(
+      contenedor,
+      pregunta,
+      (respuesta, boton) => {
+        respuestas[pregunta.id] = respuesta;
 
-      mostrarRetroalimentacion(
-        contenedor,
-        pregunta,
-        respuesta
-      );
-    });
+        if (evaluarPregunta) {
+          const resultado = evaluarPregunta(
+            pregunta.id,
+            respuesta
+          );
+
+          boton.classList.add(
+            resultado.correcta
+              ? 'opcion-correcta'
+              : 'opcion-incorrecta'
+          );
+
+          mostrarRetroalimentacion(
+            contenedor,
+            resultado
+          );
+        } else {
+          boton.classList.add('opcion-seleccionada');
+
+          mostrarConfirmacionRespuesta(contenedor);
+        }
+      }
+    );
 
     contenedor
       .querySelector('#volver-lectura')
@@ -61,6 +170,7 @@ export function mostrarPantallaDesafio(
         : 'Siguiente pregunta →';
 
       botonSiguiente.addEventListener('click', () => {
+        botonSiguiente.disabled = true;
         indiceActual++;
         mostrarPreguntaActual();
       });
@@ -163,8 +273,11 @@ function renderizarEstructura(
 
 function mostrarOpciones(
   contenedor: HTMLElement,
-  pregunta: Pregunta,
-  alSeleccionar: (respuesta: string) => void
+  pregunta: PreguntaPublica,
+  alSeleccionar: (
+    respuesta: string,
+    boton: HTMLButtonElement
+  ) => void
 ): void {
   const opciones =
     contenedor.querySelector('#pregunta-opciones');
@@ -194,17 +307,7 @@ function mostrarOpciones(
       }
 
       bloquearOpciones(contenedor);
-
-      const correcta = esRespuestaCorrecta(
-        opcion,
-        pregunta.respuestaCorrecta
-      );
-
-      boton.classList.add(
-        correcta ? 'opcion-correcta' : 'opcion-incorrecta'
-      );
-
-      alSeleccionar(opcion);
+      alSeleccionar(opcion, boton);
     });
 
     opciones.appendChild(boton);
@@ -221,38 +324,40 @@ function bloquearOpciones(
     });
 }
 
+function habilitarSiguiente(
+  contenedor: HTMLElement
+): void {
+  const boton =
+    contenedor.querySelector<HTMLButtonElement>(
+      '#siguiente-pregunta'
+    );
+
+  if (boton) {
+    boton.disabled = false;
+  }
+}
+
 function mostrarRetroalimentacion(
   contenedor: HTMLElement,
-  pregunta: Pregunta,
-  respuesta: string
+  resultado: Retroalimentacion
 ): void {
   const retroalimentacion =
     contenedor.querySelector<HTMLElement>(
       '#retroalimentacion'
     );
 
-  const botonSiguiente =
-    contenedor.querySelector<HTMLButtonElement>(
-      '#siguiente-pregunta'
-    );
-
-  const correcta = esRespuestaCorrecta(
-    respuesta,
-    pregunta.respuestaCorrecta
-  );
-
   if (retroalimentacion) {
     const titulo = document.createElement('h2');
     const explicacion = document.createElement('p');
 
-    titulo.textContent = correcta
+    titulo.textContent = resultado.correcta
       ? '🌟 ¡Excelente trabajo!'
       : '💜 ¡Buen intento! Sigamos aprendiendo.';
 
-    explicacion.textContent = pregunta.explicacion;
+    explicacion.textContent = resultado.explicacion;
 
     retroalimentacion.classList.add(
-      correcta
+      resultado.correcta
         ? 'retroalimentacion-correcta'
         : 'retroalimentacion-incorrecta'
     );
@@ -265,7 +370,37 @@ function mostrarRetroalimentacion(
     retroalimentacion.hidden = false;
   }
 
-  if (botonSiguiente) {
-    botonSiguiente.disabled = false;
+  habilitarSiguiente(contenedor);
+}
+
+function mostrarConfirmacionRespuesta(
+  contenedor: HTMLElement
+): void {
+  const retroalimentacion =
+    contenedor.querySelector<HTMLElement>(
+      '#retroalimentacion'
+    );
+
+  if (retroalimentacion) {
+    const titulo = document.createElement('h2');
+    const mensaje = document.createElement('p');
+
+    titulo.textContent = '💜 ¡Respuesta seleccionada!';
+
+    mensaje.textContent =
+      '¡Sigue adelante! Al finalizar conocerás tus resultados.';
+
+    retroalimentacion.classList.add(
+      'retroalimentacion-neutral'
+    );
+
+    retroalimentacion.replaceChildren(
+      titulo,
+      mensaje
+    );
+
+    retroalimentacion.hidden = false;
   }
+
+  habilitarSiguiente(contenedor);
 }

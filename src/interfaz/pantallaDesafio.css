@@ -340,3 +340,21 @@
     transform: none;
   }
 }
+.desafio-opcion.opcion-seleccionada,
+.desafio-opcion.opcion-seleccionada:disabled {
+  background: #eee5ff;
+  border-color: #7944d5;
+  color: #43286b;
+  opacity: 1;
+}
+
+.opcion-seleccionada .desafio-letra {
+  background: #7944d5;
+  color: white;
+}
+
+.retroalimentacion-neutral {
+  background: #f0e8ff;
+  border: 1px solid #d8c4fa;
+  color: #59358e;
+}
