@@ -1,7 +1,10 @@
 
 import type { PerfilUsuario } from '../autenticacion/perfilUsuario';
 import type { LecturaEstudiante } from '../estudiantes/lecturaEstudiante';
-import { obtenerLecturasEstudiante } from '../estudiantes/servicioEstudiante';
+import {
+  obtenerLecturasEstudiante,
+  obtenerProgresoEstudiante
+} from '../estudiantes/servicioEstudiante';
 
 import './pantallaEstudiante.css';
 
@@ -88,35 +91,50 @@ export function mostrarPantallaEstudiante(
         </div>
       </section>
 
-      <section class="estudiante-progreso">
-        <h2>Mi progreso</h2>
+     
+<section class="estudiante-progreso">
+  <h2>Mi progreso</h2>
 
-        <div class="estudiante-estadisticas">
+  <div class="estudiante-estadisticas">
 
-          <article class="estudiante-estadistica">
-            <span aria-hidden="true">⭐</span>
-            <strong>—</strong>
-            <p>Mis estrellas</p>
-          </article>
+    <article class="estudiante-estadistica">
+      <span aria-hidden="true">⭐</span>
+      <strong data-estrellas>—</strong>
+      <p>Mis estrellas</p>
+    </article>
 
-          <article class="estudiante-estadistica">
-            <span aria-hidden="true">📚</span>
-            <strong>—</strong>
-            <p>Lecturas completadas</p>
-          </article>
+    <article class="estudiante-estadistica">
+      <span aria-hidden="true">📚</span>
+      <strong data-lecturas-completadas>—</strong>
+      <p>Lecturas completadas</p>
+    </article>
 
-          <article class="estudiante-estadistica">
-            <span aria-hidden="true">🏆</span>
-            <strong>—</strong>
-            <p>Mi nivel</p>
-          </article>
+    <article class="estudiante-estadistica">
+      <span aria-hidden="true">🏆</span>
+      <strong data-comprension>—</strong>
+      <p>Comprensión lectora</p>
+    </article>
 
-        </div>
+  </div>
 
-        <p class="estudiante-nota">
-          Tu progreso estará disponible próximamente.
-        </p>
-      </section>
+  <p
+    class="estudiante-nota"
+    data-mensaje-progreso
+    role="status"
+  >
+    Cargando tu progreso lector...
+  </p>
+
+  <button
+    class="estudiante-boton"
+    type="button"
+    data-reintentar-progreso
+    hidden
+  >
+    Intentar nuevamente
+  </button>
+</section>
+
 
       <section class="estudiante-aventuras">
         <h2>Mis aventuras</h2>
@@ -186,6 +204,81 @@ export function mostrarPantallaEstudiante(
     return;
   }
 
+  const estrellas = contenedor.querySelector<HTMLElement>(
+    '[data-estrellas]'
+  );
+
+  const lecturasCompletadas =
+    contenedor.querySelector<HTMLElement>(
+      '[data-lecturas-completadas]'
+    );
+
+  const comprension = contenedor.querySelector<HTMLElement>(
+    '[data-comprension]'
+  );
+
+  const mensajeProgreso =
+    contenedor.querySelector<HTMLElement>(
+      '[data-mensaje-progreso]'
+    );
+
+  const reintentarProgreso =
+    contenedor.querySelector<HTMLButtonElement>(
+      '[data-reintentar-progreso]'
+    );
+
+  async function cargarProgreso(): Promise<void> {
+    if (
+      !estrellas ||
+      !lecturasCompletadas ||
+      !comprension ||
+      !mensajeProgreso ||
+      !reintentarProgreso
+    ) {
+      return;
+    }
+
+    estrellas.textContent = '—';
+    lecturasCompletadas.textContent = '—';
+    comprension.textContent = '—';
+
+    mensajeProgreso.textContent =
+      'Cargando tu progreso lector...';
+
+    reintentarProgreso.hidden = true;
+
+    try {
+      const progreso = await obtenerProgresoEstudiante(
+        perfil.id
+      );
+
+      estrellas.textContent =
+        String(progreso.estrellasTotales);
+
+      lecturasCompletadas.textContent =
+        String(progreso.lecturasCompletadas);
+
+      comprension.textContent =
+        `${progreso.comprensionLectora}%`;
+
+      mensajeProgreso.textContent =
+        progreso.lecturasCompletadas === 0
+          ? '¡Completa tu primera aventura y consigue tus estrellas!'
+          : '¡Cada aventura te ayuda a crecer como lector!';
+
+    } catch {
+      mensajeProgreso.textContent =
+        'No pudimos cargar tu progreso. Intenta nuevamente.';
+
+      reintentarProgreso.hidden = false;
+    }
+  }
+
+  reintentarProgreso?.addEventListener('click', () => {
+       void cargarProgreso();
+  });
+
+
   async function cargarLecturas(): Promise<void> {
     if (!lista || !mensaje || !reintentar) {
       return;
@@ -242,7 +335,8 @@ export function mostrarPantallaEstudiante(
     }
   });
 
-  void cargarLecturas();
+    void cargarLecturas();
+    void cargarProgreso();
 }
 
 function crearTarjetaLectura(
