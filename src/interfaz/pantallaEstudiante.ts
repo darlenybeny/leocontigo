@@ -45,50 +45,14 @@ export function mostrarPantallaEstudiante(
           </p>
         </div>
 
-        <div class="estudiante-mascota" aria-hidden="true">
-          <svg viewBox="0 0 160 160">
-            <ellipse cx="80" cy="146" rx="55" ry="9"
-              fill="#6036a5" opacity=".25"/>
+        
+<div class="estudiante-mascota">
+  <img
+    src="/images/mascota-saludo.png"
+    alt="Lumi saludándote con mucha alegría"
+  />
+</div>
 
-            <path d="M40 48 L30 15 Q55 12 60 42"
-              fill="#a8e6a3"/>
-
-            <path d="M100 42 Q115 8 132 20 L122 53"
-              fill="#a8e6a3"/>
-
-            <ellipse cx="80" cy="82" rx="59" ry="58"
-              fill="#a8e6a3"/>
-
-            <ellipse cx="57" cy="67" rx="19" ry="23"
-              fill="white"/>
-
-            <ellipse cx="103" cy="67" rx="19" ry="23"
-              fill="white"/>
-
-            <circle cx="61" cy="71" r="9" fill="#34284e"/>
-            <circle cx="99" cy="71" r="9" fill="#34284e"/>
-
-            <circle cx="64" cy="67" r="3" fill="white"/>
-            <circle cx="102" cy="67" r="3" fill="white"/>
-
-            <ellipse cx="37" cy="90" rx="10" ry="6"
-              fill="#f5b4bf"/>
-
-            <ellipse cx="123" cy="90" rx="10" ry="6"
-              fill="#f5b4bf"/>
-
-            <path d="M63 91 Q80 113 97 91"
-              fill="#34284e"/>
-
-            <path d="M25 108 L80 119 L135 108
-              L131 142 L80 155 L29 142Z"
-              fill="#ffd77b" stroke="#d5a44e"
-              stroke-width="3"/>
-
-            <path d="M80 119 V155"
-              stroke="#d5a44e" stroke-width="3"/>
-          </svg>
-        </div>
       </section>
 
      

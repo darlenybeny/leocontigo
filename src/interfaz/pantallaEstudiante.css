@@ -89,16 +89,21 @@
   color: #fff;
 }
 
+
 .estudiante-mascota {
   flex-shrink: 0;
-  width: 160px;
+  width: clamp(180px, 24vw, 270px);
   animation: estudiante-flotar 3s ease-in-out infinite;
 }
 
-.estudiante-mascota svg {
+.estudiante-mascota img {
   display: block;
   width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(57, 36, 92, .18));
 }
+
 
 @keyframes estudiante-flotar {
   0%, 100% {
@@ -292,9 +297,10 @@
     padding: 24px;
   }
 
-  .estudiante-mascota {
-    width: 125px;
-  }
+ .estudiante-mascota {
+  width: 180px;
+  max-width: 100%;
+}
 
   .estudiante-estadisticas {
     gap: 8px;
