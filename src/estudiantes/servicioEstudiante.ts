@@ -1,8 +1,10 @@
+
 import { supabase } from '../infraestructura/supabase';
 
 import type {
   LecturaEstudiante,
-  PreguntaEstudiante
+  PreguntaEstudiante,
+  ResultadoDesafioEstudiante
 } from './lecturaEstudiante';
 
 export async function obtenerLecturasEstudiante():
@@ -45,4 +47,75 @@ export async function obtenerPreguntasLectura(
   }
 
   return data ?? [];
+}
+
+export async function evaluarDesafioEstudiante(
+  lecturaId: string,
+  respuestas: Record<string, string>
+): Promise<ResultadoDesafioEstudiante> {
+
+  const { data, error } = await supabase.rpc(
+    'evaluar_desafio',
+    {
+      p_lectura_id: lecturaId,
+      p_respuestas: respuestas
+    }
+  );
+
+  if (error) {
+    throw new Error(
+      'No se pudo confirmar el resultado del desafío.'
+    );
+  }
+
+  if (!esResultadoDesafioValido(data)) {
+    throw new Error(
+      'No se recibió un resultado válido del desafío.'
+    );
+  }
+
+  return data;
+}
+
+function esResultadoDesafioValido(
+  datos: unknown
+): datos is ResultadoDesafioEstudiante {
+
+  if (typeof datos !== 'object' || datos === null) {
+    return false;
+  }
+
+  const resultado = datos as Record<string, unknown>;
+
+  const {
+    intento_id,
+    puntaje,
+    total_preguntas,
+    porcentaje,
+    estrellas
+  } = resultado;
+
+  return (
+    typeof intento_id === 'string' &&
+    intento_id.trim().length > 0 &&
+    typeof puntaje === 'number' &&
+    Number.isInteger(puntaje) &&
+    puntaje >= 0 &&
+    typeof total_preguntas === 'number' &&
+    Number.isInteger(total_preguntas) &&
+    total_preguntas > 0 &&
+    puntaje <= total_preguntas &&
+    typeof porcentaje === 'number' &&
+    porcentaje === Math.round(
+      puntaje * 100 / total_preguntas
+    ) &&
+    typeof estrellas === 'number' &&
+    estrellas === (
+      puntaje === total_preguntas
+        ? 3
+        : puntaje * 100 >= total_preguntas * 60
+          ? 2
+          : 1
+    )
+  );
 }

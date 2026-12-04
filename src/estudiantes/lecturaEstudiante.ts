@@ -1,3 +1,4 @@
+
 export interface LecturaEstudiante {
   readonly id: string;
   readonly titulo: string;
@@ -14,4 +15,12 @@ export interface PreguntaEstudiante {
   readonly enunciado: string;
   readonly opciones: readonly string[];
   readonly orden: number;
+}
+
+export interface ResultadoDesafioEstudiante {
+  readonly intento_id: string;
+  readonly puntaje: number;
+  readonly total_preguntas: number;
+  readonly porcentaje: number;
+  readonly estrellas: number;
 }

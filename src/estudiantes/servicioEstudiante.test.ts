@@ -3,24 +3,28 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   obtenerLecturasEstudiante,
-  obtenerPreguntasLectura
+  obtenerPreguntasLectura,
+  evaluarDesafioEstudiante
 } from './servicioEstudiante';
 
 import type {
   LecturaEstudiante,
-  PreguntaEstudiante
+  PreguntaEstudiante,
+  ResultadoDesafioEstudiante
 } from './lecturaEstudiante';
 
 const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   select: vi.fn(),
   eq: vi.fn(),
-  order: vi.fn()
+  order: vi.fn(),
+  rpc: vi.fn()
 }));
 
 vi.mock('../infraestructura/supabase', () => ({
   supabase: {
-    from: mocks.from
+    from: mocks.from,
+    rpc: mocks.rpc
   }
 }));
 
@@ -248,4 +252,157 @@ describe('obtenerPreguntasLectura', () => {
       'No se pudieron obtener las preguntas de la lectura.'
     );
   });
+});
+
+
+describe('evaluarDesafioEstudiante', () => {
+
+  const lecturaId = 'lectura-prueba';
+
+  const respuestas = {
+    'pregunta-1': 'Un colibrí',
+    'pregunta-2': 'Una flor marchita',
+    'pregunta-3': 'Agua'
+  };
+
+  const resultadoPrueba: ResultadoDesafioEstudiante = {
+    intento_id: 'intento-prueba',
+    puntaje: 3,
+    total_preguntas: 3,
+    porcentaje: 100,
+    estrellas: 3
+  };
+
+  beforeEach(() => {
+    mocks.rpc.mockResolvedValue({
+      data: resultadoPrueba,
+      error: null
+    });
+  });
+
+  it('invoca la RPC con los parámetros correctos', async () => {
+    await evaluarDesafioEstudiante(
+      lecturaId,
+      respuestas
+    );
+
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith(
+      'evaluar_desafio',
+      {
+        p_lectura_id: lecturaId,
+        p_respuestas: respuestas
+      }
+    );
+  });
+
+  it('devuelve el resultado con todas las respuestas correctas', async () => {
+    await expect(
+      evaluarDesafioEstudiante(lecturaId, respuestas)
+    ).resolves.toEqual(resultadoPrueba);
+  });
+
+  it.each([
+    { puntaje: 2, porcentaje: 67, estrellas: 2 },
+    { puntaje: 1, porcentaje: 33, estrellas: 1 },
+    { puntaje: 0, porcentaje: 0, estrellas: 1 }
+  ])(
+    'acepta un resultado de $porcentaje% con $estrellas estrellas',
+    async (calificacion) => {
+      const resultado = {
+        ...resultadoPrueba,
+        ...calificacion
+      };
+
+      mocks.rpc.mockResolvedValue({
+        data: resultado,
+        error: null
+      });
+
+      await expect(
+        evaluarDesafioEstudiante(lecturaId, respuestas)
+      ).resolves.toEqual(resultado);
+    }
+  );
+
+  it('informa cuando Supabase devuelve un error', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: null,
+      error: {
+        message: 'Error de conexión'
+      }
+    });
+
+    await expect(
+      evaluarDesafioEstudiante(lecturaId, respuestas)
+    ).rejects.toThrow(
+      'No se pudo confirmar el resultado del desafío.'
+    );
+
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('rechaza una respuesta nula', async () => {
+    mocks.rpc.mockResolvedValue({
+      data: null,
+      error: null
+    });
+
+    await expect(
+      evaluarDesafioEstudiante(lecturaId, respuestas)
+    ).rejects.toThrow(
+      'No se recibió un resultado válido del desafío.'
+    );
+  });
+
+  it.each([
+    {
+      caso: 'puntaje negativo',
+      cambios: { puntaje: -1 }
+    },
+    {
+      caso: 'puntaje superior al total',
+      cambios: { puntaje: 4 }
+    },
+    {
+      caso: 'puntaje decimal',
+      cambios: { puntaje: 2.5 }
+    },
+    {
+      caso: 'total de preguntas igual a cero',
+      cambios: { total_preguntas: 0 }
+    },
+    {
+      caso: 'porcentaje incoherente',
+      cambios: { porcentaje: 50 }
+    },
+    {
+      caso: 'estrellas incoherentes',
+      cambios: { estrellas: 1 }
+    },
+    {
+      caso: 'identificador de intento vacío',
+      cambios: { intento_id: '' }
+    },
+    {
+      caso: 'puntaje con tipo incorrecto',
+      cambios: { puntaje: '3' }
+    }
+  ])(
+    'rechaza un resultado con $caso',
+    async ({ cambios }) => {
+      mocks.rpc.mockResolvedValue({
+        data: {
+          ...resultadoPrueba,
+          ...cambios
+        },
+        error: null
+      });
+
+      await expect(
+        evaluarDesafioEstudiante(lecturaId, respuestas)
+      ).rejects.toThrow(
+        'No se recibió un resultado válido del desafío.'
+      );
+    }
+  );
 });
