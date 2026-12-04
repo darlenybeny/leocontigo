@@ -15,7 +15,8 @@ import type { LecturaEstudiante } from './estudiantes/lecturaEstudiante';
 
 import type { LecturaPublica } from './lecturas/tipos';
 import {
-  obtenerPreguntasLectura
+  obtenerPreguntasLectura,
+  evaluarDesafioEstudiante
 } from './estudiantes/servicioEstudiante';
 
 import {
@@ -201,19 +202,19 @@ async function irAlDesafioEstudiante(
 };
 
     mostrarDesafioEstudiante(
-      contenedor,
-      lecturaPublica,
-      () => {
-        window.alert(
-          '¡Desafío completado! La evaluación estará disponible próximamente.'
-        );
-
-        irAlAreaPrivada(perfil);
-      },
-      () => {
-        irALecturaEstudiante(lectura, perfil);
-      }
+  contenedor,
+  lecturaPublica,
+  (respuestas) => {
+    void irAResultadosEstudiante(
+      lectura,
+      perfil,
+      respuestas
     );
+  },
+  () => {
+    irALecturaEstudiante(lectura, perfil);
+  }
+);
 
     window.scrollTo(0, 0);
   } catch {
@@ -258,6 +259,82 @@ async function irAlDesafioEstudiante(
       });
   }
 }
+
+async function irAResultadosEstudiante(
+  lectura: LecturaEstudiante,
+  perfil: PerfilUsuario,
+  respuestas: Record<string, string>
+): Promise<void> {
+
+  contenedor.innerHTML = `
+    <main class="login-pagina">
+      <section class="login-contenido" role="status">
+        <h1>¡Calculando tus resultados!</h1>
+        <p>Lumi está preparando tus estrellas.</p>
+      </section>
+    </main>
+  `;
+
+  window.scrollTo(0, 0);
+
+  try {
+    const resultado = await evaluarDesafioEstudiante(
+      lectura.id,
+      respuestas
+    );
+
+    mostrarPantallaResultados(
+      contenedor,
+      resultado.puntaje,
+      resultado.total_preguntas,
+      {
+        porcentaje: resultado.porcentaje,
+        estrellas: resultado.estrellas
+      },
+      () => {
+        irALecturaEstudiante(lectura, perfil);
+      },
+      () => {
+        irAlAreaPrivada(perfil);
+      }
+    );
+
+    window.scrollTo(0, 0);
+
+  } catch {
+    contenedor.innerHTML = `
+      <main class="login-pagina">
+        <section class="login-contenido">
+
+          <h1>No pudimos confirmar tus resultados</h1>
+
+          <p role="alert">
+            Tu desafío pudo haberse guardado.
+            Regresá a tus aventuras para continuar.
+          </p>
+
+          <button
+            class="login-boton"
+            id="volver-panel-estudiante"
+            type="button"
+          >
+            Volver a mis aventuras
+          </button>
+
+        </section>
+      </main>
+    `;
+
+    contenedor
+      .querySelector('#volver-panel-estudiante')
+      ?.addEventListener('click', () => {
+        irAlAreaPrivada(perfil);
+      });
+
+    window.scrollTo(0, 0);
+  }
+}
+
 
 function irALectura(): void {
   mostrarPantallaLectura(
