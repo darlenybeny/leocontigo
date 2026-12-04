@@ -1,5 +1,12 @@
 
 import { supabase } from '../infraestructura/supabase';
+import {
+  calcularProgresoEstudiante
+} from './progresoEstudiante';
+
+import type {
+  ProgresoEstudiante
+} from './progresoEstudiante';
 
 import type {
   LecturaEstudiante,
@@ -118,4 +125,22 @@ function esResultadoDesafioValido(
           : 1
     )
   );
+}
+
+export async function obtenerProgresoEstudiante(
+  estudianteId: string
+): Promise<ProgresoEstudiante> {
+
+  const { data, error } = await supabase
+    .from('intentos')
+    .select('lectura_id, porcentaje, estrellas')
+    .eq('estudiante_id', estudianteId);
+
+  if (error) {
+    throw new Error(
+      'No se pudo obtener tu progreso lector.'
+    );
+  }
+
+  return calcularProgresoEstudiante(data ?? []);
 }

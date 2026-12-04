@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   obtenerLecturasEstudiante,
   obtenerPreguntasLectura,
-  evaluarDesafioEstudiante
+  evaluarDesafioEstudiante,
+  obtenerProgresoEstudiante
 } from './servicioEstudiante';
 
 import type {
@@ -405,4 +406,107 @@ describe('evaluarDesafioEstudiante', () => {
       );
     }
   );
+});
+
+describe('obtenerProgresoEstudiante', () => {
+
+  const estudianteId = 'estudiante-prueba';
+
+  beforeEach(() => {
+    mocks.eq.mockResolvedValue({
+      data: [
+        {
+          lectura_id: 'lectura-1',
+          porcentaje: 100,
+          estrellas: 3
+        },
+        {
+          lectura_id: 'lectura-1',
+          porcentaje: 33,
+          estrellas: 1
+        }
+      ],
+      error: null
+    });
+  });
+
+  it('consulta la tabla de intentos', async () => {
+    await obtenerProgresoEstudiante(estudianteId);
+
+    expect(mocks.from).toHaveBeenCalledWith(
+      'intentos'
+    );
+  });
+
+  it('solicita únicamente los campos necesarios', async () => {
+    await obtenerProgresoEstudiante(estudianteId);
+
+    expect(mocks.select).toHaveBeenCalledWith(
+      'lectura_id, porcentaje, estrellas'
+    );
+  });
+
+  it('filtra los intentos por estudiante', async () => {
+    await obtenerProgresoEstudiante(estudianteId);
+
+    expect(mocks.eq).toHaveBeenCalledWith(
+      'estudiante_id',
+      estudianteId
+    );
+  });
+
+  it('devuelve el progreso calculado', async () => {
+    await expect(
+      obtenerProgresoEstudiante(estudianteId)
+    ).resolves.toEqual({
+      lecturasCompletadas: 1,
+      estrellasTotales: 3,
+      comprensionLectora: 100
+    });
+  });
+
+  it('devuelve progreso inicial cuando no hay intentos', async () => {
+    mocks.eq.mockResolvedValue({
+      data: [],
+      error: null
+    });
+
+    await expect(
+      obtenerProgresoEstudiante(estudianteId)
+    ).resolves.toEqual({
+      lecturasCompletadas: 0,
+      estrellasTotales: 0,
+      comprensionLectora: 0
+    });
+  });
+
+  it('maneja una respuesta con datos nulos', async () => {
+    mocks.eq.mockResolvedValue({
+      data: null,
+      error: null
+    });
+
+    await expect(
+      obtenerProgresoEstudiante(estudianteId)
+    ).resolves.toEqual({
+      lecturasCompletadas: 0,
+      estrellasTotales: 0,
+      comprensionLectora: 0
+    });
+  });
+
+  it('informa cuando ocurre un error en la consulta', async () => {
+    mocks.eq.mockResolvedValue({
+      data: null,
+      error: {
+        message: 'Error de conexión'
+      }
+    });
+
+    await expect(
+      obtenerProgresoEstudiante(estudianteId)
+    ).rejects.toThrow(
+      'No se pudo obtener tu progreso lector.'
+    );
+  });
 });
