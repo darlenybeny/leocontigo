@@ -1,9 +1,9 @@
-import type { Lectura } from '../lecturas/tipos';
+import type { ContenidoLectura } from '../lecturas/tipos';
 import './pantallaLectura.css';
 
 export function mostrarPantallaLectura(
   contenedor: HTMLElement,
-  lectura: Lectura,
+  lectura:  ContenidoLectura,
   alComenzarDesafio: () => void,
   alVolverInicio: () => void
 ): void {
