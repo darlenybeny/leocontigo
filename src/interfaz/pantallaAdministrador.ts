@@ -1,6 +1,7 @@
 import './pantallaAdministrador.css';
 import { mostrarGestionDocentes } from "./gestionDocentesVista";
 import { mostrarGestionSecciones } from './gestionSeccionesVista';
+import { mostrarGestionAsignaciones } from "./gestionAsignacionesVista";
 import type {
   PerfilUsuario
 } from '../autenticacion/perfilUsuario';
@@ -255,6 +256,14 @@ export function mostrarPantallaAdministrador(
 
   void cargarResumenAdministrador(panel);
 
+    const contenedorAsignaciones = panel.querySelector<HTMLElement>(
+    '#admin-lista-asignaciones'
+  );
+
+  const actualizarAsignaciones = contenedorAsignaciones
+    ? mostrarGestionAsignaciones(contenedorAsignaciones)
+    : undefined;
+
   const contenedorSecciones = panel.querySelector<HTMLElement>(
     '#admin-lista-secciones'
   );
@@ -262,17 +271,20 @@ export function mostrarPantallaAdministrador(
   if (contenedorSecciones) {
     mostrarGestionSecciones(contenedorSecciones, () => {
       void cargarResumenAdministrador(panel);
+      void actualizarAsignaciones?.();
     });
   }
-  const contenedorDocentes = panel.querySelector<HTMLElement>(
-  "#admin-lista-docentes"
-);
 
-if (contenedorDocentes) {
-  mostrarGestionDocentes(contenedorDocentes, () => {
-    void cargarResumenAdministrador(panel);
-  });
-}
+  const contenedorDocentes = panel.querySelector<HTMLElement>(
+    '#admin-lista-docentes'
+  );
+
+  if (contenedorDocentes) {
+    mostrarGestionDocentes(contenedorDocentes, () => {
+      void cargarResumenAdministrador(panel);
+      void actualizarAsignaciones?.();
+    });
+  }
 }
 
 function personalizarBienvenida(
