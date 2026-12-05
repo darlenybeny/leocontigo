@@ -41,8 +41,14 @@ jobs:
       - name: Ejecutar pruebas del backend
         run: npm run test:backend
 
-      - name: Verificar tipos del backend
+      - name: Verificar tipos del backend de estudiantes
         run: deno check --config supabase/functions/registrar-estudiante/deno.json supabase/functions/registrar-estudiante/index.ts
+
+      - name: Verificar tipos del backend de docentes
+        run: deno check --config supabase/functions/registrar-docente/deno.json supabase/functions/registrar-docente/index.ts
+
+      - name: Analizar calidad del backend de docentes
+        run: deno lint --config supabase/functions/registrar-docente/deno.json supabase/functions/registrar-docente
 
       - name: Compilar proyecto
         run: npm run build
