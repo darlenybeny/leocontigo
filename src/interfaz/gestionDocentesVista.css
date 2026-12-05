@@ -1,0 +1,305 @@
+.gd-panel {
+  display: grid;
+  gap: 22px;
+  color: #302344;
+}
+
+.gd-panel [hidden] {
+  display: none !important;
+}
+
+.gd-descripcion {
+  margin: 0;
+  color: #81758f;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.gd-indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gd-indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: #f8f5ff;
+  border: 1px solid #ede5ff;
+  border-radius: 16px;
+}
+
+.gd-indicador span {
+  color: #81758f;
+  font-size: 0.85rem;
+}
+
+.gd-indicador strong {
+  color: #7c3aed;
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+.gd-indicador-activo {
+  background: #effcf8;
+  border-color: #d1fae5;
+}
+
+.gd-indicador-activo strong {
+  color: #0d9488;
+}
+
+.gd-indicador-inactivo {
+  background: #f7f6fa;
+  border-color: #eee8f5;
+}
+
+.gd-indicador-inactivo strong {
+  color: #81758f;
+}
+
+.gd-formulario,
+.gd-listado {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #eee8f5;
+  border-radius: 18px;
+}
+
+.gd-formulario h3,
+.gd-listado h3 {
+  margin: 0;
+  color: #452078;
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.gd-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.gd-campos label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #452078;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.gd-campos input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  background: #ffffff;
+  color: #302344;
+  border: 1px solid #e5ddec;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.gd-campos input::placeholder {
+  color: #a79bb4;
+}
+
+.gd-campos input:focus {
+  outline: none;
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px #ede9fe;
+}
+
+.gd-acciones,
+.gd-acciones-docente {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gd-boton {
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.gd-boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.gd-boton:focus-visible {
+  outline: 3px solid #c4b5fd;
+  outline-offset: 3px;
+}
+
+.gd-boton-principal {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.gd-boton-principal:hover:not(:disabled) {
+  background: #6d28d9;
+}
+
+.gd-boton-secundario {
+  background: #f5f0ff;
+  color: #7c3aed;
+  border-color: #e9dfff;
+}
+
+.gd-boton-secundario:hover:not(:disabled) {
+  background: #ede9fe;
+}
+
+.gd-boton-peligro {
+  background: #fff5f5;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.gd-boton-peligro:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+.gd-boton-reactivar {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.gd-boton-reactivar:hover:not(:disabled) {
+  background: #d1fae5;
+}
+
+#gd-lista {
+  display: grid;
+  gap: 12px;
+}
+
+.gd-docente {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #eee8f5;
+  border-radius: 14px;
+  background: #fdfcff;
+}
+
+.gd-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #ede9fe;
+  color: #7c3aed;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.gd-informacion {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gd-informacion strong {
+  color: #452078;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.gd-estado {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.gd-estado-activo {
+  color: #0d9488;
+}
+
+.gd-estado-inactivo {
+  color: #81758f;
+}
+
+.gd-mensaje {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.gd-mensaje-exito {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.gd-mensaje-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
+.gd-vacio {
+  padding: 18px;
+  text-align: center;
+  color: #81758f;
+}
+
+@media (max-width: 700px) {
+  .gd-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .gd-formulario,
+  .gd-listado {
+    padding: 16px;
+  }
+
+  .gd-docente {
+    flex-wrap: wrap;
+  }
+
+  .gd-acciones-docente {
+    width: 100%;
+  }
+
+  .gd-indicador {
+    padding: 12px;
+  }
+
+  .gd-indicador strong {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .gd-indicadores {
+    grid-template-columns: 1fr;
+  }
+
+  .gd-acciones-docente .gd-boton {
+    flex: 1;
+  }
+}

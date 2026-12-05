@@ -1,4 +1,5 @@
 import './pantallaAdministrador.css';
+import { mostrarGestionDocentes } from "./gestionDocentesVista";
 import { mostrarGestionSecciones } from './gestionSeccionesVista';
 import type {
   PerfilUsuario
@@ -263,6 +264,15 @@ export function mostrarPantallaAdministrador(
       void cargarResumenAdministrador(panel);
     });
   }
+  const contenedorDocentes = panel.querySelector<HTMLElement>(
+  "#admin-lista-docentes"
+);
+
+if (contenedorDocentes) {
+  mostrarGestionDocentes(contenedorDocentes, () => {
+    void cargarResumenAdministrador(panel);
+  });
+}
 }
 
 function personalizarBienvenida(
