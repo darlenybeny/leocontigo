@@ -10,6 +10,7 @@ import {
 import { mostrarPantallaResultados } from './interfaz/pantallaResultados';
 import { mostrarPantallaLogin } from './interfaz/pantallaLogin';
 import { mostrarPantallaDocente } from './interfaz/pantallaDocente';
+import { mostrarPantallaAdministrador } from './interfaz/pantallaAdministrador';
 import { mostrarPantallaEstudiante } from './interfaz/pantallaEstudiante';
 import type { LecturaEstudiante } from './estudiantes/lecturaEstudiante';
 
@@ -68,89 +69,39 @@ function irAlLogin(
 function irAlAreaPrivada(
   perfil: PerfilUsuario
 ): void {
-    if (perfil.rol === 'estudiante') {
-    mostrarPantallaEstudiante(
-      contenedor,
-      perfil,
-      (lectura) => {
-  irALecturaEstudiante(lectura, perfil);
-},
-      async () => {
-        await cerrarSesion();
-        irAlInicio();
-      }
-    );
+  const alCerrarSesion = async (): Promise<void> => {
+    await cerrarSesion();
+    irAlInicio();
+  };
 
-    window.scrollTo(0, 0);
-    return;
+  switch (perfil.rol) {
+    case 'estudiante':
+      mostrarPantallaEstudiante(
+        contenedor,
+        perfil,
+        (lectura) => {
+          irALecturaEstudiante(lectura, perfil);
+        },
+        alCerrarSesion
+      );
+      break;
+
+    case 'docente':
+      mostrarPantallaDocente(
+        contenedor,
+        perfil,
+        alCerrarSesion
+      );
+      break;
+
+    case 'administrador':
+      mostrarPantallaAdministrador(
+        contenedor,
+        perfil,
+        alCerrarSesion
+      );
+      break;
   }
-  if (perfil.rol === 'docente') {
-    mostrarPantallaDocente(
-      contenedor,
-      perfil,
-      async () => {
-        await cerrarSesion();
-        irAlInicio();
-      }
-    );
-
-    window.scrollTo(0, 0);
-    return;
-  }
-
-  contenedor.innerHTML = `
-    <main class="login-pagina">
-      <section class="login-contenido">
-        <h1 id="saludo-usuario"></h1>
-        <p id="rol-usuario"></p>
-
-        <p>Tu sesión se ha iniciado correctamente.</p>
-
-        <p class="login-mensaje" role="alert"></p>
-
-        <button
-          class="login-boton"
-          type="button"
-          data-cerrar-sesion
-        >
-          Cerrar sesión
-        </button>
-      </section>
-    </main>
-  `;
-
-  const saludo = contenedor.querySelector('#saludo-usuario');
-  const rol = contenedor.querySelector('#rol-usuario');
-
-  if (saludo) {
-    saludo.textContent = `¡Hola, ${perfil.nombres}!`;
-  }
-
-  if (rol) {
-    rol.textContent = `Tipo de cuenta: ${perfil.rol}`;
-  }
-
-  const boton = contenedor.querySelector<HTMLButtonElement>(
-    '[data-cerrar-sesion]'
-  );
-
-  boton?.addEventListener('click', async () => {
-    boton.disabled = true;
-
-    try {
-      await cerrarSesion();
-      irAlInicio();
-    } catch {
-      const mensaje = contenedor.querySelector('.login-mensaje');
-
-      if (mensaje) {
-        mensaje.textContent =
-          'No se pudo cerrar la sesión. Intenta nuevamente.';
-      }
-
-      boton.disabled = false;
-    }
-  });
 
   window.scrollTo(0, 0);
 }
