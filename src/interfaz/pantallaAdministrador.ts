@@ -1,5 +1,5 @@
 import './pantallaAdministrador.css';
-
+import { mostrarGestionSecciones } from './gestionSeccionesVista';
 import type {
   PerfilUsuario
 } from '../autenticacion/perfilUsuario';
@@ -246,13 +246,23 @@ export function mostrarPantallaAdministrador(
   personalizarBienvenida(panel, perfil);
   configurarCierreSesion(panel, alCerrarSesion);
 
-  panel
+    panel
     .querySelector('[data-reintentar-resumen]')
     ?.addEventListener('click', () => {
       void cargarResumenAdministrador(panel);
     });
 
   void cargarResumenAdministrador(panel);
+
+  const contenedorSecciones = panel.querySelector<HTMLElement>(
+    '#admin-lista-secciones'
+  );
+
+  if (contenedorSecciones) {
+    mostrarGestionSecciones(contenedorSecciones, () => {
+      void cargarResumenAdministrador(panel);
+    });
+  }
 }
 
 function personalizarBienvenida(
