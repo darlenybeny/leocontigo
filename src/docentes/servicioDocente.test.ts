@@ -2,8 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   obtenerSeccionesDocente,
-  obtenerEstudiantesDocente
+  obtenerEstudiantesDocente,
+  obtenerIntentosDocente
 } from './servicioDocente';
+
+import type {
+  IntentoDocente
+} from './seguimientoDocente';
 import type { SeccionDocente } from './seccionDocente';
 import type { EstudianteDocente } from './estudianteDocente';
 
@@ -264,4 +269,69 @@ describe('obtenerEstudiantesDocente', () => {
       'No se pudieron obtener los estudiantes asignados.'
     );
   });
+});
+
+
+describe('obtenerIntentosDocente', () => {
+
+  const intentoPrueba: IntentoDocente = {
+    estudiante_id: 'estudiante-prueba',
+    lectura_id: 'lectura-prueba',
+    porcentaje: 100,
+    estrellas: 3
+  };
+
+  beforeEach(() => {
+    mocks.select.mockResolvedValue({
+      data: [intentoPrueba],
+      error: null
+    });
+  });
+
+  it('devuelve los intentos disponibles', async () => {
+    await expect(
+      obtenerIntentosDocente()
+    ).resolves.toEqual([intentoPrueba]);
+  });
+
+  it('consulta la tabla de intentos', async () => {
+    await obtenerIntentosDocente();
+
+    expect(mocks.from).toHaveBeenCalledWith(
+      'intentos'
+    );
+  });
+
+  it('solicita únicamente los campos necesarios', async () => {
+    await obtenerIntentosDocente();
+
+    expect(mocks.select).toHaveBeenCalledWith(
+      'estudiante_id, lectura_id, porcentaje, estrellas'
+    );
+  });
+
+  it('devuelve una lista vacía cuando no hay datos', async () => {
+    mocks.select.mockResolvedValue({
+      data: null,
+      error: null
+    });
+
+    await expect(
+      obtenerIntentosDocente()
+    ).resolves.toEqual([]);
+  });
+
+  it('informa cuando ocurre un error en la consulta', async () => {
+    mocks.select.mockResolvedValue({
+      data: null,
+      error: { message: 'Error de conexión' }
+    });
+
+    await expect(
+      obtenerIntentosDocente()
+    ).rejects.toThrow(
+      'No se pudo obtener el progreso de los estudiantes.'
+    );
+  });
+
 });

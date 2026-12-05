@@ -793,3 +793,221 @@
     font-size: 13px;
   }
 }
+/* ========================================
+   SEGUIMIENTO ACADÉMICO
+   ======================================== */
+
+.docente-progreso {
+  margin-top: 24px;
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid var(--docente-borde);
+  border-radius: 24px;
+  scroll-margin-top: 24px;
+}
+
+.docente-progreso h2 {
+  margin: 0 0 8px;
+  color: var(--docente-morado-oscuro);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.docente-progreso-descripcion {
+  margin: 0 0 24px;
+  color: var(--docente-texto-suave);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.docente-progreso-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.docente-progreso-filtro label {
+  color: var(--docente-morado-oscuro);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.docente-progreso-filtro select {
+  width: 100%;
+  max-width: 320px;
+  padding: 12px 15px;
+  border: 1px solid #e4d7f5;
+  border-radius: 12px;
+  background: #faf7ff;
+  color: var(--docente-morado-oscuro);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.docente-progreso-filtro select:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 3px;
+}
+
+.docente-progreso-indicadores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.docente-progreso-indicadores article {
+  padding: 20px;
+  border: 1px solid #e9dffa;
+  border-radius: 18px;
+  background: #f5efff;
+}
+
+.docente-progreso-indicadores article:nth-child(2) {
+  background: #edf9f5;
+  border-color: #d6eee6;
+}
+
+.docente-progreso-indicadores article:nth-child(3) {
+  background: #fff8e9;
+  border-color: #f5e7c8;
+}
+
+.docente-progreso-indicadores span {
+  display: block;
+  color: #655474;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.docente-progreso-indicadores strong {
+  display: block;
+  margin-top: 12px;
+  color: var(--docente-morado-oscuro);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.docente-progreso-titulo {
+  margin: 0 0 16px;
+  color: var(--docente-morado-oscuro);
+  font-size: 17px;
+}
+
+.docente-progreso-tabla-contenedor {
+  overflow-x: auto;
+  border: 1px solid var(--docente-borde);
+  border-radius: 16px;
+}
+
+.docente-progreso-tabla {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.docente-progreso-tabla th {
+  padding: 15px;
+  background: #f4edff;
+  color: #684394;
+  font-weight: 700;
+}
+
+.docente-progreso-tabla td {
+  padding: 17px 15px;
+  border-bottom: 1px solid #f0ebf6;
+  color: var(--docente-texto);
+}
+
+.docente-progreso-tabla tr:last-child td {
+  border-bottom: none;
+}
+
+.docente-progreso-tabla tbody tr:hover {
+  background: #fcfaff;
+}
+
+.docente-progreso-tabla td strong {
+  color: var(--docente-morado-oscuro);
+}
+
+.docente-progreso-tabla progress {
+  display: block;
+  width: 100%;
+  min-width: 80px;
+  max-width: 130px;
+  height: 8px;
+  margin-top: 7px;
+  border: none;
+  border-radius: 10px;
+  background: #eee7f8;
+  accent-color: #8b5cf6;
+  overflow: hidden;
+}
+
+.docente-progreso-tabla progress::-webkit-progress-bar {
+  background: #eee7f8;
+  border-radius: 10px;
+}
+
+.docente-progreso-tabla progress::-webkit-progress-value {
+  background: #8b5cf6;
+  border-radius: 10px;
+}
+
+.docente-progreso-tabla progress::-moz-progress-bar {
+  background: #8b5cf6;
+  border-radius: 10px;
+}
+
+.docente-progreso-tabla .docente-progreso-sin-intentos {
+  color: var(--docente-texto-suave);
+  font-style: italic;
+}
+
+.docente-progreso-inactivo {
+  display: block;
+  margin-top: 5px;
+  color: #a63b3b;
+  font-size: 11px;
+}
+
+.docente-progreso-nota {
+  margin: 18px 0 0;
+  color: var(--docente-texto-suave);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.docente-accesos-lista button:not(:disabled) {
+  cursor: pointer;
+}
+
+.docente-accesos-lista button:not(:disabled):hover {
+  border-color: #c4a7f5;
+  background: #fcfaff;
+}
+
+@media (max-width: 1050px) {
+  .docente-progreso-indicadores article {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 760px) {
+  .docente-progreso {
+    padding: 18px;
+  }
+
+  .docente-progreso-indicadores {
+    grid-template-columns: 1fr;
+  }
+
+  .docente-progreso-filtro select {
+    max-width: 100%;
+  }
+}

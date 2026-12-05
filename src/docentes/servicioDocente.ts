@@ -1,6 +1,9 @@
 import { supabase } from '../infraestructura/supabase';
 import type { SeccionDocente } from './seccionDocente';
 import type { EstudianteDocente } from './estudianteDocente';
+import type {
+  IntentoDocente
+} from './seguimientoDocente';
 
 export async function obtenerSeccionesDocente(): Promise<SeccionDocente[]> {
   const { data, error } = await supabase
@@ -29,6 +32,23 @@ export async function obtenerEstudiantesDocente(): Promise<EstudianteDocente[]> 
   if (error) {
     throw new Error(
       'No se pudieron obtener los estudiantes asignados.'
+    );
+  }
+
+  return data ?? [];
+}
+export async function obtenerIntentosDocente():
+  Promise<IntentoDocente[]> {
+
+  const { data, error } = await supabase
+    .from('intentos')
+    .select(
+      'estudiante_id, lectura_id, porcentaje, estrellas'
+    );
+
+  if (error) {
+    throw new Error(
+      'No se pudo obtener el progreso de los estudiantes.'
     );
   }
 

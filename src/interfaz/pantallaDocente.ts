@@ -11,6 +11,9 @@ import {
 import {
   mostrarListaEstudiantesDocente
 } from './listaEstudiantesDocente';
+import {
+  cargarSeguimientoDocente
+} from './seguimientoDocenteVista';
 
 export function mostrarPantallaDocente(
   contenedor: HTMLElement,
@@ -49,10 +52,10 @@ export function mostrarPantallaDocente(
             Estudiantes
          </a>
 
-          <button type="button" disabled>
-            <span aria-hidden="true">▥</span>
-            Progreso lector
-          </button>
+          <a href="#docente-progreso">
+  <span aria-hidden="true">▥</span>
+  Progreso lector
+</a>
         </nav>
 
         <div class="docente-sidebar-inferior">
@@ -143,8 +146,8 @@ export function mostrarPantallaDocente(
               </span>
 
               <h3>Progreso lector</h3>
-              <strong>—</strong>
-              <p>Próximamente</p>
+<strong id="docente-progreso-general">—</strong>
+<p>Comprensión promedio de participantes</p>
             </article>
           </section>
 
@@ -187,6 +190,24 @@ export function mostrarPantallaDocente(
     <p>Cargando tus estudiantes...</p>
   </div>
 </section>
+<section
+  class="docente-progreso"
+  id="docente-progreso"
+>
+  <h2>Seguimiento académico</h2>
+
+  <p class="docente-progreso-descripcion">
+    Acompaña el progreso lector de tus estudiantes
+    y descubre quiénes necesitan apoyo adicional.
+  </p>
+
+  <div
+    id="docente-lista-progreso"
+    aria-live="polite"
+  >
+    <p>Cargando progreso lector...</p>
+  </div>
+</section>
           <section class="docente-accesos">
             <h2>Accesos rápidos</h2>
 
@@ -197,11 +218,11 @@ export function mostrarPantallaDocente(
     <small>Crear una nueva cuenta</small>
   </button>
 
-  <button type="button" disabled>
-    <span aria-hidden="true">📊</span>
-    Consultar progreso
-    <small>Próximamente</small>
-  </button>
+  <button type="button" data-consultar-progreso>
+  <span aria-hidden="true">📊</span>
+  Consultar progreso
+  <small>Conoce el rendimiento lector</small>
+</button>
 </div>
           </section>
 
@@ -217,9 +238,18 @@ export function mostrarPantallaDocente(
   `;
 
   personalizarBienvenida(contenedor, perfil);
-  configurarCierreSesion(contenedor, alCerrarSesion);
+configurarCierreSesion(contenedor, alCerrarSesion);
 
-  void cargarSecciones(contenedor);
+const botonProgreso = contenedor.querySelector(
+  '[data-consultar-progreso]'
+);
+
+botonProgreso?.addEventListener('click', () => {
+  contenedor.querySelector('#docente-progreso')
+    ?.scrollIntoView({ block: 'start' });
+});
+
+void cargarSecciones(contenedor);
 }
 
 function personalizarBienvenida(
@@ -284,6 +314,14 @@ async function cargarSecciones(
     void cargarEstudiantes(contenedor, secciones);
     configurarRegistroEstudiante(contenedor, secciones);
   } catch {
+    const espacioProgreso = contenedor.querySelector(
+  '#docente-lista-progreso'
+);
+
+if (espacioProgreso) {
+  espacioProgreso.textContent =
+    'No se pudo cargar el progreso. Reintenta desde Mis secciones.';
+}
     total.textContent = '—';
     totalEstudiantes.textContent = '—';
 
@@ -405,7 +443,21 @@ async function cargarEstudiantes(
   if (!lista || !total) {
     return;
   }
+const espacioProgreso = contenedor.querySelector(
+  '#docente-lista-progreso'
+);
 
+const indicadorProgreso = contenedor.querySelector(
+  '#docente-progreso-general'
+);
+
+if (espacioProgreso) {
+  espacioProgreso.textContent = 'Cargando progreso lector...';
+}
+
+if (indicadorProgreso) {
+  indicadorProgreso.textContent = '—';
+}
   try {
     const estudiantes = await obtenerEstudiantesDocente();
 
@@ -427,7 +479,16 @@ async function cargarEstudiantes(
       estudiantesAsignados,
       secciones
     );
+    void cargarSeguimientoDocente(
+  contenedor,
+  estudiantesAsignados,
+  secciones
+);
   } catch {
+    if (espacioProgreso) {
+  espacioProgreso.textContent =
+    'No se pudo cargar el progreso. Reintenta desde Mis estudiantes.';
+}
     total.textContent = '—';
 
     lista.textContent =
