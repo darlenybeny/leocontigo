@@ -501,6 +501,12 @@
       "verify_jwt": false,
       "import_map": "./functions/registrar-estudiante/deno.json",
       "entrypoint": "./functions/registrar-estudiante/index.ts"
+    },
+    "registrar-docente": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/registrar-docente/deno.json",
+      "entrypoint": "./functions/registrar-docente/index.ts"
     }
   }
 }

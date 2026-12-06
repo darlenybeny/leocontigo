@@ -8,7 +8,9 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run src",
-    "test:backend": "deno test --config supabase/functions/registrar-estudiante/deno.json supabase/functions/registrar-estudiante"
+    "test:backend": "npm run test:backend:estudiantes && npm run test:backend:docentes",
+    "test:backend:estudiantes": "deno test --config supabase/functions/registrar-estudiante/deno.json supabase/functions/registrar-estudiante",
+    "test:backend:docentes": "deno test --config supabase/functions/registrar-docente/deno.json supabase/functions/registrar-docente"
   },
   "devDependencies": {
     "supabase": "^3.4.0",
