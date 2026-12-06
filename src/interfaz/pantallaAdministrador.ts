@@ -2,6 +2,7 @@ import './pantallaAdministrador.css';
 import { mostrarGestionDocentes } from "./gestionDocentesVista";
 import { mostrarGestionSecciones } from './gestionSeccionesVista';
 import { mostrarGestionAsignaciones } from "./gestionAsignacionesVista";
+import { mostrarGestionLecturas } from './gestionLecturasVista';
 import type {
   PerfilUsuario
 } from '../autenticacion/perfilUsuario';
@@ -222,9 +223,7 @@ export function mostrarPantallaAdministrador(
 
           <section class="admin-modulo" id="admin-lecturas">
             <h2>Lecturas y desafíos</h2>
-            <div id="admin-lista-lecturas">
-              <p>Módulo en preparación.</p>
-            </div>
+            <div id="admin-lista-lecturas"></div>
           </section>
 
         </main>
@@ -285,6 +284,19 @@ export function mostrarPantallaAdministrador(
       void actualizarAsignaciones?.();
     });
   }
+  const contenedorLecturas =
+  panel.querySelector<HTMLElement>(
+    '#admin-lista-lecturas',
+  );
+
+if (contenedorLecturas) {
+  mostrarGestionLecturas(
+    contenedorLecturas,
+    () => {
+      void cargarResumenAdministrador(panel);
+    },
+  );
+}
 }
 
 function personalizarBienvenida(
