@@ -1,0 +1,400 @@
+{
+  "motor": "postgres",
+  "tablas": [
+    {
+      "filas": 2,
+      "nombre": "docentes_secciones",
+      "indices": [
+        "docentes_secciones_pkey"
+      ],
+      "columnas": [
+        {
+          "pk": true,
+          "nulo": false,
+          "tipo": "uuid",
+          "nombre": "docente_id"
+        },
+        {
+          "pk": true,
+          "nulo": false,
+          "tipo": "bigint",
+          "nombre": "seccion_id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "timestamp with time zone",
+          "nombre": "asignado_en"
+        },
+        {
+          "pk": false,
+          "nulo": true,
+          "tipo": "character varying(20)",
+          "nombre": "rol_docente"
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "docente_id",
+          "referencia": "perfiles.id"
+        },
+        {
+          "columna": "rol_docente",
+          "referencia": "perfiles.rol"
+        },
+        {
+          "columna": "docente_id",
+          "referencia": "perfiles.id"
+        },
+        {
+          "columna": "seccion_id",
+          "referencia": "secciones.id"
+        }
+      ],
+      "politicas_rls": [
+        "asignaciones_creacion_administrador",
+        "asignaciones_eliminacion_administrador",
+        "docentes_secciones_consulta_autorizada"
+      ]
+    },
+    {
+      "filas": 7,
+      "nombre": "intentos",
+      "indices": [
+        "idx_intentos_estudiante",
+        "idx_intentos_lectura",
+        "intentos_pkey"
+      ],
+      "columnas": [
+        {
+          "pk": true,
+          "nulo": false,
+          "tipo": "uuid",
+          "nombre": "id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "uuid",
+          "nombre": "estudiante_id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "uuid",
+          "nombre": "lectura_id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "puntaje"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "total_preguntas"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "porcentaje"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "estrellas"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "timestamp with time zone",
+          "nombre": "completado_en"
+        },
+        {
+          "pk": false,
+          "nulo": true,
+          "tipo": "character varying(20)",
+          "nombre": "rol_estudiante"
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "estudiante_id",
+          "referencia": "perfiles.id"
+        },
+        {
+          "columna": "rol_estudiante",
+          "referencia": "perfiles.rol"
+        },
+        {
+          "columna": "estudiante_id",
+          "referencia": "perfiles.id"
+        },
+        {
+          "columna": "lectura_id",
+          "referencia": "lecturas.id"
+        }
+      ],
+      "politicas_rls": [
+        "intentos_consulta_autorizada"
+      ]
+    },
+    {
+      "filas": 4,
+      "nombre": "lecturas",
+      "indices": [
+        "lecturas_pkey"
+      ],
+      "columnas": [
+        {
+          "pk": true,
+          "nulo": false,
+          "tipo": "uuid",
+          "nombre": "id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "character varying(150)",
+          "nombre": "titulo"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "text",
+          "nombre": "descripcion"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "text",
+          "nombre": "contenido"
+        },
+        {
+          "pk": false,
+          "nulo": true,
+          "tipo": "text",
+          "nombre": "imagen_url"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "grado"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "nivel"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "boolean",
+          "nombre": "publicada"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "timestamp with time zone",
+          "nombre": "creado_en"
+        }
+      ],
+      "relaciones": [],
+      "politicas_rls": [
+        "lecturas_consulta_autorizada"
+      ]
+    },
+    {
+      "filas": 10,
+      "nombre": "perfiles",
+      "indices": [
+        "perfil_id_rol_unico",
+        "perfiles_pkey"
+      ],
+      "columnas": [
+        {
+          "pk": true,
+          "nulo": false,
+          "tipo": "uuid",
+          "nombre": "id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "character varying(100)",
+          "nombre": "nombres"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "character varying(100)",
+          "nombre": "apellidos"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "character varying(20)",
+          "nombre": "rol"
+        },
+        {
+          "pk": false,
+          "nulo": true,
+          "tipo": "bigint",
+          "nombre": "seccion_id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "boolean",
+          "nombre": "activo"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "timestamp with time zone",
+          "nombre": "creado_en"
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "id",
+          "referencia": "users.id"
+        },
+        {
+          "columna": "seccion_id",
+          "referencia": "secciones.id"
+        }
+      ],
+      "politicas_rls": [
+        "perfiles_actualizacion_docentes_administrador",
+        "perfiles_consulta_autorizada"
+      ]
+    },
+    {
+      "filas": 8,
+      "nombre": "preguntas",
+      "indices": [
+        "pregunta_orden_unico",
+        "preguntas_pkey"
+      ],
+      "columnas": [
+        {
+          "pk": true,
+          "nulo": false,
+          "tipo": "uuid",
+          "nombre": "id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "uuid",
+          "nombre": "lectura_id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "text",
+          "nombre": "enunciado"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "text[]",
+          "nombre": "opciones"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "text",
+          "nombre": "respuesta_correcta"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "text",
+          "nombre": "explicacion"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "orden"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "timestamp with time zone",
+          "nombre": "creado_en"
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "lectura_id",
+          "referencia": "lecturas.id"
+        }
+      ],
+      "politicas_rls": [
+        "preguntas_consulta_autorizada"
+      ]
+    },
+    {
+      "filas": 3,
+      "nombre": "secciones",
+      "indices": [
+        "seccion_unica",
+        "secciones_pkey"
+      ],
+      "columnas": [
+        {
+          "pk": true,
+          "nulo": false,
+          "tipo": "bigint",
+          "nombre": "id"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "grado"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "character varying(10)",
+          "nombre": "seccion"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "smallint",
+          "nombre": "anio_lectivo"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "boolean",
+          "nombre": "activa"
+        },
+        {
+          "pk": false,
+          "nulo": false,
+          "tipo": "timestamp with time zone",
+          "nombre": "creado_en"
+        }
+      ],
+      "relaciones": [],
+      "politicas_rls": [
+        "secciones_actualizacion_administrador",
+        "secciones_consulta_autorizada",
+        "secciones_creacion_administrador"
+      ]
+    }
+  ],
+  "generado_at": "2026-12-07T05:31:00Z"
+}
