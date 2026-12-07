@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "LeoContigo - Pequeños lectores, grandes aventuras",
+  "short_name": "LeoContigo",
+  "description": "Plataforma educativa para fortalecer la comprensión lectora mediante historias y desafíos interactivos.",
+  "lang": "es-HN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EEE6FF",
+  "theme_color": "#7C3AED",
+  "categories": [
+    "education",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
