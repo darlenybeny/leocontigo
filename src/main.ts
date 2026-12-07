@@ -14,6 +14,10 @@ import { mostrarPantallaAdministrador } from './interfaz/pantallaAdministrador';
 import { mostrarPantallaEstudiante } from './interfaz/pantallaEstudiante';
 import type { LecturaEstudiante } from './estudiantes/lecturaEstudiante';
 
+import {
+  registrarServiceWorker
+} from './pwa/registrarServiceWorker';
+
 import type { LecturaPublica } from './lecturas/tipos';
 import {
   obtenerPreguntasLectura,
@@ -481,3 +485,4 @@ window.addEventListener('popstate', () => {
 });
 
 void iniciarAplicacion();
+registrarServiceWorker();

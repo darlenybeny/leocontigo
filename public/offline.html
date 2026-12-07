@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <meta name="theme-color" content="#7c3aed" />
+
+  <title>Sin conexión | LeoContigo</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: system-ui, sans-serif;
+      background: linear-gradient(
+        135deg,
+        #eee6ff,
+        #e0f2fe,
+        #fff7ed
+      );
+      color: #351b65;
+    }
+
+    .tarjeta {
+      width: 100%;
+      max-width: 550px;
+      padding: 40px;
+      border-radius: 28px;
+      background: white;
+      text-align: center;
+      box-shadow: 0 15px 45px #351b6515;
+    }
+
+    .mascota {
+      width: 100%;
+      max-width: 260px;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin: 15px 0;
+    }
+
+    p {
+      line-height: 1.7;
+      color: #665780;
+    }
+
+    .boton {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      background: #7c3aed;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    @media (max-width: 480px) {
+      .tarjeta {
+        padding: 24px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="tarjeta">
+    <img
+      class="mascota"
+      src="/images/mascota-saludo.png"
+      alt="Lumi, mascota de LeoContigo"
+    />
+
+    <h1>¡Nuestra aventura está en pausa!</h1>
+
+    <p>
+      Parece que no tienes conexión a internet.
+      Lumi estará esperándote para continuar
+      descubriendo nuevas historias.
+    </p>
+
+    <p>
+      Comprueba tu conexión para volver a tus aventuras.
+    </p>
+
+    <a class="boton" href="/">
+      Volver a intentar
+    </a>
+  </main>
+</body>
+</html>
