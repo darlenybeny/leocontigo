@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   calidad:
-    name: Pruebas, compilacion y analisis
+    name: Pruebas y compilación
     runs-on: ubuntu-latest
 
     permissions:
