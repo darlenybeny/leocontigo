@@ -35,6 +35,15 @@ import { lecturaDemostracion } from './lecturas/lecturaDemostracion';
 import { calcularPuntaje } from './evaluacion/calcularPuntaje';
 import { obtenerResultado } from './evaluacion/obtenerResultado';
 
+import {
+  obtenerRutaPrivada,
+  esRutaPrivada,
+  esRutaConocida,
+  obtenerTipoAcceso,
+  obtenerRutaLogin,
+  actualizarRuta
+} from './navegacion/rutas';
+
 const app = document.querySelector<HTMLDivElement>('#app');
 
 if (!app) {
@@ -44,6 +53,8 @@ if (!app) {
 const contenedor: HTMLElement = app;
 
 function irAlInicio(): void {
+  actualizarRuta('/');
+
   mostrarPantallaInicio(
     contenedor,
     irALectura,
@@ -56,6 +67,8 @@ function irAlInicio(): void {
 function irAlLogin(
   rol: 'estudiante' | 'docente'
 ): void {
+  actualizarRuta(obtenerRutaLogin(rol));
+
   mostrarPantallaLogin(
     contenedor,
     rol,
@@ -69,8 +82,14 @@ function irAlLogin(
 function irAlAreaPrivada(
   perfil: PerfilUsuario
 ): void {
+  actualizarRuta(
+    obtenerRutaPrivada(perfil.rol),
+    true
+  );
+
   const alCerrarSesion = async (): Promise<void> => {
     await cerrarSesion();
+    actualizarRuta('/', true);
     irAlInicio();
   };
 
@@ -288,6 +307,8 @@ async function irAResultadosEstudiante(
 
 
 function irALectura(): void {
+  actualizarRuta('/demo');
+
   mostrarPantallaLectura(
     contenedor,
     lecturaDemostracion,
@@ -337,7 +358,51 @@ function irAResultados(
   window.scrollTo(0, 0);
 }
 
+function mostrarRutaNoEncontrada(): void {
+  contenedor.innerHTML = `
+    <main class="login-pagina">
+      <section class="login-contenido">
+        <h1>404 — Página no encontrada</h1>
+
+        <p>
+          Parece que esta aventura todavía no existe.
+        </p>
+
+        <button
+          class="login-boton"
+          type="button"
+          data-volver-inicio
+        >
+          Volver al inicio
+        </button>
+      </section>
+    </main>
+  `;
+
+  contenedor
+    .querySelector('[data-volver-inicio]')
+    ?.addEventListener('click', irAlInicio);
+
+  window.scrollTo(0, 0);
+}
+
+let versionNavegacion = 0;
+
 async function iniciarAplicacion(): Promise<void> {
+  const version = ++versionNavegacion;
+  const ruta = window.location.pathname;
+  const busqueda = window.location.search;
+
+  if (!esRutaConocida(ruta)) {
+    mostrarRutaNoEncontrada();
+    return;
+  }
+
+  if (ruta === '/demo') {
+    irALectura();
+    return;
+  }
+
   contenedor.innerHTML = `
     <main class="login-pagina">
       <section class="login-contenido" role="status">
@@ -350,18 +415,48 @@ async function iniciarAplicacion(): Promise<void> {
   try {
     const perfil = await recuperarSesion();
 
+    if (version !== versionNavegacion) {
+      return;
+    }
+
     if (perfil) {
       irAlAreaPrivada(perfil);
       return;
     }
 
+    if (esRutaPrivada(ruta)) {
+      const tipoAcceso =
+        ruta === '/estudiante'
+          ? 'estudiante'
+          : 'docente';
+
+      actualizarRuta(
+        obtenerRutaLogin(tipoAcceso),
+        true
+      );
+
+      irAlLogin(tipoAcceso);
+      return;
+    }
+
+    if (ruta === '/login') {
+      irAlLogin(obtenerTipoAcceso(busqueda));
+      return;
+    }
+
     irAlInicio();
+
   } catch {
+    if (version !== versionNavegacion) {
+      return;
+    }
+
     contenedor.innerHTML = `
       <main class="login-pagina">
         <section class="login-contenido">
           <h1>No pudimos verificar tu sesión</h1>
           <p>Intenta nuevamente.</p>
+
           <button
             class="login-boton"
             type="button"
@@ -380,5 +475,9 @@ async function iniciarAplicacion(): Promise<void> {
       });
   }
 }
+
+window.addEventListener('popstate', () => {
+  void iniciarAplicacion();
+});
 
 void iniciarAplicacion();
